@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서평 발행하기 수업 안내 (교사용)</title>
+<style>
+:root{--bg:#ebe6da;--paper:#fcf9f2;--ink:#26221d;--muted:#6f675c;--line:#ddd3c2;--accent:#b5532c;--soft:#f3ecdf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;font-size:16px;line-height:1.75;word-break:keep-all}
+.wrap{max-width:920px;margin:0 auto;padding:36px 18px 80px}
+header{margin-bottom:26px}
+.kick{font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+h1{font-size:30px;margin:4px 0 6px;line-height:1.3}
+.lead{color:var(--muted);margin:0 0 18px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+a.btn{display:inline-block;padding:10px 20px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;background:var(--paper)}
+a.btn.pri{background:var(--ink);color:#fff}
+section{background:var(--paper);border-radius:14px;padding:28px 30px 30px;margin-top:20px}
+h2{font-size:21px;margin:0 0 16px;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;padding:20px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0;padding-top:4px}
+.no{font-size:30px;font-weight:700;color:var(--accent);line-height:1.1;font-family:Georgia,serif}
+.step ul{margin:4px 0 12px;padding-left:20px}
+.step li{margin:3px 0}
+figure{margin:12px 0 0;grid-column:1 / -1}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+figure.long div{max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+figure.long img{border:0;border-radius:0;max-width:760px;margin:0 auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
+b.k{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-weight:700;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0 4px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700;white-space:nowrap}
+.orig{background:var(--soft);border-radius:10px;padding:16px 20px;font-size:15px;white-space:pre-line;margin:8px 0 18px}
+.orig b{display:block;margin-bottom:6px}
+.note{font-size:14px;color:var(--muted)}
+ul.chk{margin:0;padding-left:20px}
+ul.chk li{margin:7px 0}
+code{font-family:Consolas,monospace;font-size:13.5px;background:var(--soft);padding:1px 5px;border-radius:4px}
+@media (max-width:640px){section{padding:22px 16px}h1{font-size:24px}.step{grid-template-columns:32px 1fr}.no{font-size:24px}table,thead,tbody,tr,th,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;overflow:hidden}td{border:0;border-top:1px solid var(--line)}td:first-child{border-top:0;background:var(--soft);font-weight:700}td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:700}}
+@media print{figure.long div{max-height:none;overflow:visible}body{background:#fff}.wrap{padding:0;max-width:none}section{padding:14px 0;margin-top:8px;border-radius:0}.btns{display:none}.step,tr,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="kick">2학년 독서 토론과 글쓰기 · 교사용</div>
+<h1>「서평 발행하기」 수업 안내</h1>
+<p class="lead">학생이 원고지에 쓴 서평을 교사의 첨삭에 따라 고쳐 쓰고, 사진과 링크를 넣어 블로그 글 형태로 발행하는 전자학습지입니다.</p>
+<div class="btns">
+<a class="btn pri" href="seopyeong.html">학습지 열기</a>
+<a class="btn" href="seopyeong.html#예시">예시 글 보기</a>
+<a class="btn" href="index.html">첫 화면</a>
+</div>
+</header>
+
+<section>
+<h2>준비</h2>
+<ul class="chk">
+<li>학생은 원고지에 쓴 서평과 교사의 첨삭을 가지고 옵니다.</li>
+<li>기기는 노트북이나 태블릿을 씁니다. 설치할 프로그램은 없고, 첫 화면에서 <b class="k">서평 발행하기</b>를 누르면 열립니다.</li>
+<li>쓰던 글은 그 기기에 자동으로 저장됩니다. 다음 시간에 다른 기기를 쓰는 학생은 <b class="k">중간 저장</b>으로 받은 파일이 있어야 이어 씁니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>수업의 흐름</h2>
+
+<div class="step">
+<div class="no">1</div>
+<div>
+<h3>처음 쓴 서평 옮기기</h3>
+<ul>
+<li>학번, 이름, 읽은 책, 지은이를 적습니다.</li>
+<li>원고지에 쓴 서평을 고치지 않고 그대로 입력합니다. 이 단계에서는 글자만 들어갑니다.</li>
+<li>맨 아래 <b class="k">이 글로 2단계 시작하기</b>를 누릅니다. 이때의 원문이 제출 파일에 실립니다.</li>
+</ul>
+</div>
+<figure><img src="seopyeong-guide/s1.png" alt="1단계 화면. 학번, 이름, 읽은 책, 지은이, 서평 제목, 서평 글을 적는 칸"><figcaption>1단계 화면</figcaption></figure>
+</div>
+
+<div class="step">
+<div class="no">2</div>
+<div>
+<h3>첨삭 기록 적기</h3>
+<ul>
+<li>첨삭 하나마다 평가 기준을 고르고 <b class="k">선생님의 첨삭</b>, <b class="k">고친 의도</b>, <b class="k">고친 내용</b>을 적습니다.</li>
+<li>평가 기준은 내용 이해 및 요약, 관점과 해석의 타당성, 자기화 및 확장, 구성의 체계성, 표현의 정확성, 그 밖에서 고릅니다.</li>
+<li>첨삭이 여러 개이면 <b class="k">첨삭 하나 더 적기</b>로 줄을 늘립니다.</li>
+<li>이 기록은 제출 파일에만 들어가고 발행한 글에는 나오지 않습니다.</li>
+</ul>
+</div>
+<figure><img src="seopyeong-guide/s2.png" alt="2단계 화면 위쪽. 첨삭마다 평가 기준, 선생님의 첨삭, 고친 의도, 고친 내용을 적는 칸"><figcaption>2단계 화면의 첨삭 기록</figcaption></figure>
+</div>
+
+<div class="step">
+<div class="no">3</div>
+<div>
+<h3>고쳐 쓰고 꾸미기</h3>
+<ul>
+<li>1단계의 원문이 문단별로 들어와 있습니다. 그 글을 고쳐 씁니다.</li>
+<li>아래 막대에서 소제목, 인용, 사진, 링크, 구분선을 넣습니다. 글자를 끌어서 고른 뒤 굵게, 형광펜, 링크 걸기를 누릅니다.</li>
+<li>문단을 누르면 오른쪽에 옮기기와 지우기 단추가 나옵니다. 잘못 지웠으면 Ctrl+Z로 되돌립니다.</li>
+<li>사진은 파일 고르기, 붙여 넣기(Ctrl+V), 주소로 넣기가 됩니다. 사진과 인용에는 출처 칸이 있습니다.</li>
+<li>제목, 부제, 대표 사진, 책 표지, 해시태그를 채우고 <b class="k">꾸밈</b>에서 색감과 글꼴을 고릅니다.</li>
+</ul>
+</div>
+<figure><img src="seopyeong-guide/s3.png" alt="2단계 화면 아래쪽. 문단을 눌러 고치고 아래 막대에서 사진과 링크를 넣는 모습"><figcaption>2단계 화면의 글 고치기</figcaption></figure>
+</div>
+
+<div class="step">
+<div class="no">4</div>
+<div>
+<h3>미리보기, 발행, 제출</h3>
+<ul>
+<li><b class="k">미리보기</b>에서 완성한 글을 확인합니다.</li>
+<li><b class="k">발행·제출</b>의 <b class="k">발행하기 · PDF로 저장</b>을 누르면 인쇄 창이 열립니다. 대상(프린터)을 「PDF로 저장」으로 바꾸고 저장합니다. 파일 이름은 「서평_학번_이름」으로 잡힙니다.</li>
+<li><b class="k">제출 파일 받기</b>로 받은 파일을 교사에게 제출합니다.</li>
+<li>첨삭 기록의 빈칸, 출처를 안 적은 사진이 있으면 발행과 제출 때 알림이 뜹니다.</li>
+</ul>
+</div>
+<figure><img src="seopyeong-guide/s5.png" alt="미리보기 화면에서 발행·제출 메뉴를 연 모습"><figcaption>미리보기 화면과 발행·제출 메뉴</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>예시</h2>
+<p class="note">가상의 학생이 『열두 발자국』을 읽고 쓴 것으로 꾸민 예시입니다. 수업에서 학생에게 보여 줄 때는 <a href="seopyeong.html#예시">예시 글 보기</a>를 엽니다.</p>
+
+<h3>처음 쓴 서평</h3>
+<div class="orig"><b>열두 발자국을 읽고</b>나는 무엇이든 준비가 다 되어야 시작하는 사람이다. 그래서 결정을 자주 미룬다. 이 책은 그런 나에게 도움이 될 것 같아서 골랐다.
+책에는 마시멜로 탑 쌓기 이야기가 나온다. 스파게티 면으로 탑을 세우고 맨 위에 마시멜로를 올리는 놀이다. 지은이는 계획만 세우는 모둠보다 일단 쌓아 보고 고쳐 쌓는 모둠이 탑을 더 높이 올린다고 말한다. 또 사람의 뇌는 익숙한 것을 고르려 하기 때문에 새로운 선택을 하려면 일부러 낯선 것을 해 보아야 한다고 한다.
+이 책을 읽고 나도 일단 해 보는 사람이 되어야겠다고 생각했다. 좋은 책이었다.</div>
+
+<h3>첨삭 기록</h3>
+<table>
+<thead><tr><th>평가 기준</th><th>선생님의 첨삭</th><th>고친 의도</th><th>고친 내용</th></tr></thead>
+<tbody>
+<tr><td>자기화 및 확장</td><td data-l="선생님의 첨삭">책 내용을 정리한 부분은 좋은데 나의 경험과 이어지는 부분이 짧다. 실제로 겪은 일을 하나 골라 자세히 써 보자.</td><td data-l="고친 의도">내 경험을 자세히 써야 책을 읽고 생각이 바뀐 이유가 드러난다고 생각했다.</td><td data-l="고친 내용">동아리 발표를 미루다 놓친 일을 둘째 부분에 새로 넣고, 그 일이 책의 어느 내용과 이어지는지 밝혔다.</td></tr>
+<tr><td>관점과 해석의 타당성</td><td data-l="선생님의 첨삭">책의 주장을 그대로 받아들이기만 했다. 이 주장이 맞지 않는 경우는 없는지 따져 보자.</td><td data-l="고친 의도">일단 해 보라는 말이 모든 일에 맞는지 스스로 따져 보고 싶었다.</td><td data-l="고친 내용">되돌릴 수 있는 일과 없는 일을 나누어, 책의 주장이 어떤 일에 맞는지 내 생각을 적었다.</td></tr>
+<tr><td>구성의 체계성</td><td data-l="선생님의 첨삭">끝부분이 갑자기 끝난다. 처음에 던진 물음에 답하면서 마무리하면 좋겠다.</td><td data-l="고친 의도">처음에 던진 물음에 끝에서 답해야 글이 짜임새 있어진다고 생각했다.</td><td data-l="고친 내용">첫 문단에 물음을 넣고, 끝 문단에 그 물음에 대한 내 답을 적었다.</td></tr>
+</tbody>
+</table>
+
+<h3 style="margin-top:22px">완성한 글</h3>
+<figure class="long" style="margin-top:6px"><div><img src="seopyeong-guide/s4.png" alt="예시 글 전체. 대표 사진, 제목, 읽은 책 상자, 본문, 사진, 인용, 링크, 해시태그"></div><figcaption>완성한 글 전체(상자 안에서 내려 봅니다)</figcaption></figure>
+<div class="btns" style="margin-top:16px">
+<a class="btn" href="seopyeong.html#예시">예시 글 열기</a>
+<a class="btn" href="seopyeong-guide/example.pdf">예시 발행 파일(PDF)</a>
+<a class="btn" href="seopyeong-guide/example-submit.html">예시 제출 파일</a>
+</div>
+</section>
+
+<section>
+<h2>학생이 받는 파일</h2>
+<table>
+<thead><tr><th>파일</th><th>이름</th><th>담긴 것</th><th>쓰임</th></tr></thead>
+<tbody>
+<tr><td>제출 파일</td><td data-l="이름"><code>제출용_서평_학번_이름_월일_시분.html</code></td><td data-l="담긴 것">처음 쓴 서평, 첨삭 기록, 작업 기록, 완성한 글</td><td data-l="쓰임">교사에게 제출합니다. 두 번 누르면 브라우저로 열립니다. 여러 번 낸 학생은 이름 끝의 시각이 늦은 파일이 마지막 판입니다.</td></tr>
+<tr><td>발행 파일</td><td data-l="이름"><code>서평_학번_이름.pdf</code></td><td data-l="담긴 것">완성한 글</td><td data-l="쓰임">인쇄하거나 다른 사람에게 보여 줄 때 씁니다.</td></tr>
+<tr><td>중간 저장 파일</td><td data-l="이름"><code>중간저장_서평_학번_이름_월일_시분.json</code></td><td data-l="담긴 것">쓰던 글과 사진 전부</td><td data-l="쓰임"><b class="k">파일</b>의 <b class="k">이어 쓰기</b>에서 엽니다. 제출하는 파일이 아닙니다.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>수업 전에 확인할 것</h2>
+<ul class="chk">
+<li><b>차시가 나뉠 때</b> 수업이 끝나기 전에 <b class="k">중간 저장</b>을 누르게 합니다. 파일은 다운로드 폴더에 들어갑니다.</li>
+<li><b>여럿이 쓰는 기기</b> 쓰던 글이 남아 있으면 열 때 「이어 쓰기 / 새로 쓰기」를 묻습니다. 앞 시간 학생의 글이면 <b class="k">새로 쓰기</b>를 누릅니다.</li>
+<li><b>제출 파일의 작업 기록</b> 2단계를 시작한 때, 중간 저장 파일을 불러온 때(파일에 적힌 학번과 이름), 학번이나 이름을 바꾼 때가 남습니다. 2단계를 시작한 뒤 1단계 원문을 고치면 두 글이 함께 실립니다.</li>
+<li><b>PDF 저장</b> 크롬과 엣지는 인쇄 창의 대상(프린터)에서 「PDF로 저장」을 고릅니다. 아이패드는 인쇄 화면 위쪽의 공유 단추에서 「파일에 저장」을 고릅니다. 교실 기기에서 미리 한 번 해 보시기 바랍니다.</li>
+<li><b>사진</b> 주소로 넣는 사진은 받아서 크기를 줄여 파일에 담습니다. 받아 오지 못하는 사진은 「이미지 복사」 뒤 붙여 넣기로 넣습니다.</li>
+<li><b>잘못 지웠을 때</b> Ctrl+Z로 되돌립니다. 「처음부터 새로 쓰기」나 파일 불러오기로 글이 바뀐 경우에는 <b class="k">파일</b>의 <b class="k">바꾸기 전 글 되살리기</b>로 되돌립니다.</li>
+</ul>
+</section>
+
+</div>
+</body>
+</html>
