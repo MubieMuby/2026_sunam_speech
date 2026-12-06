@@ -6,6 +6,7 @@
 <title>서평 발행하기 · 독서 토론과 글쓰기</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" data-tpl href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Jua&family=Song+Myung&display=swap">
 
 <!-- ① 글 모양: 발행 파일에도 그대로 들어가는 부분 -->
 <style id="postcss">
@@ -96,6 +97,7 @@ a.lcard:hover{border-color:var(--accent);transform:translateY(-1px)}
 .appx th{font-family:var(--ui);font-size:.74rem;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--ink)}
 .appx td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .appx td:first-child{font-family:var(--ui);font-size:.78rem;color:var(--accent);white-space:normal;width:16%}
+.mast,.cover2,.covcap2{display:none}
 .rec .ptitle{font-size:clamp(1.5rem,3.6vw,2rem)}
 .rec h2.st{font-size:1.18rem}
 .rec .ft{font-family:var(--head);font-weight:700;font-size:1.08rem;margin:0 0 10px;word-break:keep-all}
@@ -137,6 +139,270 @@ a.lcard:hover{border-color:var(--accent);transform:translateY(-1px)}
   .lcard .lfull{display:block}
   .appx thead{break-after:avoid}
   .sheet.after{break-before:page}
+}
+</style>
+
+<!-- 발행 템플릿: 미리보기와 인쇄(PDF)에만 쓰는 글 모양 -->
+<style id="tplcss">
+.sheet[data-tpl]{font-family:var(--body);color:var(--ink)}
+.sheet[data-tpl="mag"]{--paper:#fff;--ink:#111;--muted:#777;--line:#d9d9d9;--accent:#e4002b;--tint:#f3f3f3;--mark:#ffe45c;--head:var(--ui);--body:'Noto Serif KR','Batang',serif}
+.sheet[data-tpl="mag"] .pin>.phead{border-top:7px solid var(--ink);padding-top:20px}
+.sheet[data-tpl="mag"] .pin>.phead .kicker{display:inline-flex;background:var(--accent);color:#fff;padding:5px 11px;letter-spacing:.22em;margin-bottom:22px}
+.sheet[data-tpl="mag"] .pin>.phead .kicker::after{display:none}
+.sheet[data-tpl="mag"] .pin>.phead .ptitle{font-size:clamp(2.3rem,6.2vw,3.6rem);line-height:1.17;letter-spacing:-.05em;font-weight:800}
+.sheet[data-tpl="mag"] .pin>.phead .psub{font-family:var(--ui);font-size:1.12rem;color:var(--ink);font-weight:500;border-left:4px solid var(--accent);padding-left:14px;margin-top:24px}
+.sheet[data-tpl="mag"] .pin>.phead .byline{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px 0;font-size:.78rem;letter-spacing:.06em}
+.sheet[data-tpl="mag"] .book{background:none;border:2px solid var(--ink);border-radius:0}
+.sheet[data-tpl="mag"] .book .bl{display:inline-block;background:var(--ink);color:#fff;padding:3px 8px;letter-spacing:.2em}
+.sheet[data-tpl="mag"] .book .bt{font-weight:800;letter-spacing:-.02em}
+.sheet[data-tpl="mag"] p.t{font-size:1.02rem}
+.sheet[data-tpl="mag"][data-drop="1"] p.t.first:not(:empty)::first-letter{font-weight:800;font-size:4.5em;line-height:.86}
+.sheet[data-tpl="mag"] .pbody{counter-reset:sec}
+.sheet[data-tpl="mag"] h2.st{counter-increment:sec;font-weight:800;font-size:1.55rem;letter-spacing:-.035em;border-top:3px solid var(--ink);padding-top:10px}
+.sheet[data-tpl="mag"] h2.st::before{content:counter(sec,decimal-leading-zero);width:auto;height:auto;background:none;color:var(--accent);font-size:.82rem;letter-spacing:.12em;margin-bottom:4px}
+.sheet[data-tpl="mag"] .q{border:0;border-left:7px solid var(--accent);text-align:left;padding:.2em 0 .2em 1.1em}
+.sheet[data-tpl="mag"] .q::before{display:none}
+.sheet[data-tpl="mag"] .q .qt{font-family:var(--ui);font-weight:700;font-size:1.45rem;line-height:1.5;letter-spacing:-.025em}
+.sheet[data-tpl="mag"] figure.im img{border-radius:0}
+.sheet[data-tpl="mag"] figure.im figcaption{text-align:left;border-left:2px solid var(--ink);padding-left:10px}
+.sheet[data-tpl="mag"] .lcard{border:2px solid var(--ink);border-radius:0;background:none}
+.sheet[data-tpl="mag"] .tags span{background:var(--ink);color:#fff;border-radius:0}
+.sheet[data-tpl="mag"] .colo{border-top:3px solid var(--ink)}
+.sheet[data-tpl="mag"] .sep{color:var(--accent)}
+.sheet[data-tpl="news"]{--paper:#f7f5ee;--ink:#1a1a1a;--muted:#666;--line:#bdb9ab;--accent:#1a1a1a;--tint:#eceade;--mark:#e0dccb;--head:'Noto Serif KR','Batang',serif;--body:'Noto Serif KR','Batang',serif}
+.sheet[data-tpl="news"] .mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:30px clamp(22px,8vw,96px) 0;padding:9px 0 8px;border-top:4px double var(--ink);border-bottom:1px solid var(--ink);font-family:var(--ui);font-size:.74rem;letter-spacing:.08em}
+.sheet[data-tpl="news"] .mast b{font-family:var(--head);font-size:1.45rem;letter-spacing:.5em;padding-left:.5em}
+.sheet[data-tpl="news"]>.cover{margin:16px clamp(22px,8vw,96px) 0}
+.sheet[data-tpl="news"] .pin{padding-top:30px}
+.sheet[data-tpl="news"] .pin>.phead{text-align:center}
+.sheet[data-tpl="news"] .pin>.phead .kicker{display:none}
+.sheet[data-tpl="news"] .pin>.phead .ptitle{font-size:clamp(2rem,5.4vw,3.1rem);line-height:1.26}
+.sheet[data-tpl="news"] .pin>.phead .psub{color:#333}
+.sheet[data-tpl="news"] .pin>.phead .byline{justify-content:center;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0;margin-top:24px}
+.sheet[data-tpl="news"] .book{background:none;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);border-radius:0;padding:18px 4px}
+.sheet[data-tpl="news"] .pbody{column-count:2;column-gap:34px;column-rule:1px solid var(--line)}
+.sheet[data-tpl="news"] p.t{font-size:.97rem;line-height:1.86;margin:0 0 .85em;text-align:justify;text-indent:1em;word-break:normal}
+.sheet[data-tpl="news"] p.t.first{text-indent:0}
+.sheet[data-tpl="news"][data-drop="1"] p.t.first:not(:empty)::first-letter{color:var(--ink);font-size:3.3em}
+.sheet[data-tpl="news"] h2.st{font-family:var(--ui);font-size:1.08rem;margin:1.5em 0 .5em}
+.sheet[data-tpl="news"] h2.st::before{display:none}
+.sheet[data-tpl="news"] .q{column-span:all;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink)}
+.sheet[data-tpl="news"] figure.im{margin:1.3em 0}
+.sheet[data-tpl="news"] figure.im.s img{width:72%}
+.sheet[data-tpl="news"] figure.im.w{column-span:all;margin-inline:0}
+.sheet[data-tpl="news"] .lcard{background:none;border-radius:0;border-color:var(--ink);break-inside:avoid}
+.sheet[data-tpl="news"] .sep{margin:1.4em 0}
+.sheet[data-tpl="news"] .tags span{background:none;border:1px solid var(--ink);color:var(--ink)}
+.sheet[data-tpl="news"] .colo{border-top:4px double var(--ink)}
+.sheet[data-tpl="lit"]{--paper:#fdfcf8;--ink:#1c1b19;--muted:#7b766c;--line:#dcd7cb;--accent:#b0552f;--tint:#f3efe4;--mark:#f1dfae;--head:'Noto Serif KR','Batang',serif;--body:'Noto Serif KR','Batang',serif}
+.sheet[data-tpl="lit"] .mast{display:flex;gap:10px;align-items:center;margin:0;padding:15px clamp(22px,8vw,96px) 13px;font-family:var(--ui);font-size:.7rem;letter-spacing:.22em;color:var(--muted);border-bottom:1px solid var(--ink)}
+.sheet[data-tpl="lit"] .mast b{font-weight:600;color:var(--ink)}
+.sheet[data-tpl="lit"] .mast span:last-child{margin-left:auto;letter-spacing:.05em}
+.sheet[data-tpl="lit"]>.cover,.sheet[data-tpl="lit"]>.covcap{display:none}
+.sheet[data-tpl="lit"] .pin{padding-top:46px}
+.sheet[data-tpl="lit"] .pin>.phead::before{content:"";display:block;width:46px;height:6px;background:var(--accent);margin-bottom:24px}
+.sheet[data-tpl="lit"] .cover2{display:block;margin:40px calc(-1 * clamp(22px,8vw,96px)) 0}
+.sheet[data-tpl="lit"] .covcap2{display:block;padding:9px 0 0}
+.sheet[data-tpl="lit"] .pin>.phead .kicker{display:none}
+.sheet[data-tpl="lit"] .pin>.phead .ptitle{font-size:clamp(2.1rem,5.4vw,3.05rem);line-height:1.3;letter-spacing:-.035em}
+.sheet[data-tpl="lit"] .pin>.phead .psub{font-size:1rem;margin-top:14px}
+.sheet[data-tpl="lit"] .pin>.phead .byline{border-top:0;padding-top:0;margin-top:22px;font-family:var(--head);font-size:.95rem}
+.sheet[data-tpl="lit"] .pin>.phead .byline span:first-child{display:none}
+.sheet[data-tpl="lit"] .book{background:none;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:20px 2px;margin-top:40px}
+.sheet[data-tpl="lit"] .book .bl{color:var(--muted)}
+.sheet[data-tpl="lit"] p.t{text-align:justify;text-indent:1em;margin:0;line-height:2.02;word-break:normal;font-size:1.03rem}
+.sheet[data-tpl="lit"] p.t.first{text-indent:0}
+.sheet[data-tpl="lit"][data-drop="1"] p.t.first:not(:empty)::first-letter{color:var(--ink)}
+.sheet[data-tpl="lit"] h2.st{font-size:1.16rem;margin:2.4em 0 1em}
+.sheet[data-tpl="lit"] h2.st::before{width:18px;height:3px}
+.sheet[data-tpl="lit"] .q{border:0;text-align:left;margin:1.7em 0 1.7em 1.6em;padding:0 0 0 1.2em;border-left:2px solid var(--accent)}
+.sheet[data-tpl="lit"] .q::before{display:none}
+.sheet[data-tpl="lit"] .q .qt{font-size:1.02rem;line-height:1.95;color:#45413b}
+.sheet[data-tpl="lit"] figure.im img{border-radius:0}
+.sheet[data-tpl="lit"] .lcard{border-radius:0;background:none}
+.sheet[data-tpl="lit"] .tags span{background:none;padding:0;margin-right:8px;color:var(--muted)}
+.sheet[data-tpl="lit"] .colo{border-top:1px solid var(--ink)}
+.sheet[data-tpl="lit"] .sep{margin:1.6em 0}
+.sheet[data-tpl="note"]{--paper:#fffef9;--ink:#2b3a55;--muted:#7d8799;--line:#cfdfee;--accent:#e2574c;--tint:#fff4b8;--mark:#ffe76a;--head:'Gaegu','Gowun Dodum',sans-serif;--body:'Gaegu','Gowun Dodum',sans-serif}
+.sheet[data-tpl="note"] .pin{position:relative}
+.sheet[data-tpl="note"] .pin::before{content:"";position:absolute;top:0;bottom:0;left:calc(clamp(22px,8vw,96px) - 22px);width:2px;background:#f4b3ad}
+.sheet[data-tpl="note"] .pin>.phead .kicker{font-family:var(--head);font-size:1.15rem;letter-spacing:.12em;font-weight:700}
+.sheet[data-tpl="note"] .pin>.phead .kicker::after{display:none}
+.sheet[data-tpl="note"] .pin>.phead .ptitle{display:table;font-size:clamp(2.2rem,5.6vw,3.1rem);line-height:1.34;letter-spacing:0;background-image:linear-gradient(transparent 60%,var(--mark) 60%,var(--mark) 92%,transparent 92%);background-size:100% 1.34em}
+.sheet[data-tpl="note"] .pin>.phead .psub{font-size:1.3rem;line-height:1.6}
+.sheet[data-tpl="note"] .pin>.phead .byline{font-family:var(--body);font-size:1.1rem;border-top:2px dashed var(--line)}
+.sheet[data-tpl="note"] .book{border-radius:2px;transform:rotate(-.7deg);box-shadow:3px 4px 0 rgba(43,58,85,.08)}
+.sheet[data-tpl="note"] .book .bl{font-family:var(--head);font-size:1rem;letter-spacing:.1em}
+.sheet[data-tpl="note"] .book .bt{font-size:1.45rem}
+.sheet[data-tpl="note"] .book .bm,.sheet[data-tpl="note"] .book .bo{font-family:var(--body);font-size:1.12rem}
+.sheet[data-tpl="note"] p.t{font-size:1.32rem;line-height:2;margin:0 0 2em;background-image:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) calc(100% - 1px));background-size:100% 2em}
+.sheet[data-tpl="note"][data-drop="1"] p.t.first:not(:empty)::first-letter{float:none;font:inherit;padding:0;color:inherit}
+.sheet[data-tpl="note"] h2.st{display:table;font-size:1.75rem;text-decoration:underline wavy var(--accent);text-decoration-thickness:1.5px;text-underline-offset:.32em;margin-bottom:1.1em}
+.sheet[data-tpl="note"] h2.st::before{display:none}
+.sheet[data-tpl="note"] .q{border:0;text-align:left;border-left:6px solid var(--mark);padding:.1em 0 .1em 1.1em}
+.sheet[data-tpl="note"] .q::before{display:none}
+.sheet[data-tpl="note"] .q .qt{font-size:1.45rem;line-height:1.7}
+.sheet[data-tpl="note"] .q .qs{font-family:var(--body);font-size:1.05rem}
+.sheet[data-tpl="note"] figure.im img{box-sizing:border-box;border:9px solid #fff;border-radius:1px;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.sheet[data-tpl="note"] figure.im.s img,.sheet[data-tpl="note"] figure.im.m img{transform:rotate(.9deg)}
+.sheet[data-tpl="note"] .cap{font-size:1.15rem}
+.sheet[data-tpl="note"] .lcard{border:1.5px dashed var(--muted);background:none}
+.sheet[data-tpl="note"] .lcard .lt{font-family:var(--body);font-size:1.3rem}
+.sheet[data-tpl="note"] .lcard .ld{font-size:1.12rem}
+.sheet[data-tpl="note"] .tags span{background:var(--mark);color:var(--ink);border-radius:3px;font-family:var(--body);font-size:1.08rem}
+.sheet[data-tpl="note"] .colo{font-family:var(--body);font-size:1.02rem;border-top:2px dashed var(--line)}
+.sheet[data-tpl="mini"]{--paper:#fff;--ink:#1b1b1b;--muted:#9a9a9a;--line:#e6e6e6;--accent:#1b1b1b;--tint:#f6f6f6;--mark:#ececec;--head:var(--ui);--body:var(--ui)}
+.sheet[data-tpl="mini"] .pin{padding-inline:clamp(22px,14vw,170px)}
+.sheet[data-tpl="mini"] .pin>.phead{padding-top:36px}
+.sheet[data-tpl="mini"] .pin>.phead .kicker{font-size:.66rem;letter-spacing:.55em;color:var(--muted);font-weight:500}
+.sheet[data-tpl="mini"] .pin>.phead .kicker::after{display:none}
+.sheet[data-tpl="mini"] .pin>.phead .ptitle{font-weight:300;font-size:clamp(1.9rem,4.6vw,2.6rem);letter-spacing:-.035em;line-height:1.42}
+.sheet[data-tpl="mini"] .pin>.phead .psub{font-size:.96rem}
+.sheet[data-tpl="mini"] .pin>.phead .byline{border-top:0;margin-top:46px;padding-top:0;font-size:.74rem;letter-spacing:.06em}
+.sheet[data-tpl="mini"] .book{background:none;padding:0;margin-top:56px}
+.sheet[data-tpl="mini"] .book .bc img{box-shadow:none;border:1px solid var(--line)}
+.sheet[data-tpl="mini"] .book .bl{color:var(--muted);letter-spacing:.4em}
+.sheet[data-tpl="mini"] .book .bt{font-weight:600}
+.sheet[data-tpl="mini"] p.t{font-size:.99rem;line-height:2.08;color:#2c2c2c}
+.sheet[data-tpl="mini"][data-drop="1"] p.t.first:not(:empty)::first-letter{float:none;font:inherit;padding:0;color:inherit}
+.sheet[data-tpl="mini"] h2.st{font-size:1.02rem;font-weight:600;letter-spacing:.01em;margin:3.4em 0 1.2em}
+.sheet[data-tpl="mini"] h2.st::before{display:none}
+.sheet[data-tpl="mini"] .q{border:0;text-align:left;border-left:1px solid var(--ink);padding:0 0 0 1.5em}
+.sheet[data-tpl="mini"] .q::before{display:none}
+.sheet[data-tpl="mini"] .q .qt{font-weight:300;font-size:1.28rem;line-height:1.8;letter-spacing:-.02em}
+.sheet[data-tpl="mini"] figure.im img{border-radius:0}
+.sheet[data-tpl="mini"] .cap{font-size:.8rem}
+.sheet[data-tpl="mini"] .lcard{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;padding-inline:0}
+.sheet[data-tpl="mini"] .tags span{background:none;padding:0;margin-right:8px;color:var(--muted)}
+.sheet[data-tpl="mini"] .colo{border-top:0}
+.sheet[data-tpl="mini"] .sep::before{content:"";display:inline-block;width:34px;height:1px;background:var(--ink);padding:0;vertical-align:middle}
+.sheet[data-tpl="pastel"]{--paper:#fffdfb;--ink:#4a4458;--muted:#9b95a8;--line:#ece7f5;--accent:#8b7fd6;--tint:#f3effc;--mark:#ffe0ea;--head:'Jua','Gowun Dodum',sans-serif;--body:'Gowun Dodum','Pretendard',sans-serif}
+.sheet[data-tpl="pastel"] .pin>.phead{background:linear-gradient(135deg,#f1ecfd,#ffe9f1);border-radius:28px;padding:34px 30px 30px;text-align:center}
+.sheet[data-tpl="pastel"] .pin>.phead .kicker{display:inline-flex;background:#fff;border-radius:999px;padding:6px 17px;letter-spacing:.16em}
+.sheet[data-tpl="pastel"] .pin>.phead .kicker::after{display:none}
+.sheet[data-tpl="pastel"] .pin>.phead .ptitle{font-weight:400;letter-spacing:0;color:#5b4fb3;line-height:1.42}
+.sheet[data-tpl="pastel"] .pin>.phead .psub{color:#7b7590}
+.sheet[data-tpl="pastel"] .pin>.phead .byline{justify-content:center;border-top:0;padding-top:0;margin-top:18px}
+.sheet[data-tpl="pastel"] .book{background:#fff6da;border-radius:22px}
+.sheet[data-tpl="pastel"] .book .bl{color:#c2942a}
+.sheet[data-tpl="pastel"] .book .bt{font-weight:400}
+.sheet[data-tpl="pastel"] .book .bc img{border-radius:8px}
+.sheet[data-tpl="pastel"] p.t{line-height:2.05}
+.sheet[data-tpl="pastel"][data-drop="1"] p.t.first:not(:empty)::first-letter{font-weight:400;color:#f191b0}
+.sheet[data-tpl="pastel"] h2.st{display:table;font-weight:400;font-size:1.22rem;background:#d9f1e6;color:#2f6b55;border-radius:999px;padding:6px 20px}
+.sheet[data-tpl="pastel"] h2.st::before{display:none}
+.sheet[data-tpl="pastel"] .q{border:0;background:#ffeef4;border-radius:24px;padding:1.6em 1.5em 1.4em}
+.sheet[data-tpl="pastel"] .q::before{color:#f191b0}
+.sheet[data-tpl="pastel"] .q .qt{font-family:var(--body);font-size:1.12rem}
+.sheet[data-tpl="pastel"] figure.im img{border-radius:20px}
+.sheet[data-tpl="pastel"] .lcard{border:2px solid var(--line);border-radius:18px;background:#fff}
+.sheet[data-tpl="pastel"] .tags span:nth-child(3n+1){background:#ffe0ea;color:#c2577a}
+.sheet[data-tpl="pastel"] .tags span:nth-child(3n+2){background:#d9f1e6;color:#2f6b55}
+.sheet[data-tpl="pastel"] .tags span:nth-child(3n){background:#fff1c4;color:#a57c12}
+.sheet[data-tpl="pastel"] .colo{border-top:2px dotted #d9d0ef}
+.sheet[data-tpl="pastel"] .sep{color:#f191b0}
+.sheet[data-tpl="poster"]{--paper:#fff;--ink:#161616;--muted:#6f6f6f;--line:#e2e2e2;--accent:#f04e23;--tint:#f5f3ee;--mark:#ffd9cc;--head:'Black Han Sans',var(--ui);--body:var(--ui)}
+.sheet[data-tpl="poster"]:not([data-cover="full"]) .pin{padding-top:0}
+.sheet[data-tpl="poster"] .pin>.phead{background:var(--accent);color:#fff;margin-inline:calc(-1 * clamp(22px,8vw,96px));padding:52px clamp(22px,8vw,96px) 42px}
+.sheet[data-tpl="poster"] .pin>.phead .kicker{color:#161616}
+.sheet[data-tpl="poster"] .pin>.phead .kicker::after{background:#161616;opacity:1}
+.sheet[data-tpl="poster"] .pin>.phead .ptitle{font-weight:400;font-size:clamp(2.4rem,6.6vw,3.9rem);line-height:1.2;letter-spacing:-.01em}
+.sheet[data-tpl="poster"] .pin>.phead .psub{color:#fff;font-weight:500}
+.sheet[data-tpl="poster"] .pin>.phead .byline{color:rgba(255,255,255,.85);border-top:2px solid #161616}
+.sheet[data-tpl="poster"] .pin>.phead .byline b{color:#fff}
+.sheet[data-tpl="poster"] .book{background:#161616;color:#fff;border-radius:0}
+.sheet[data-tpl="poster"] .book .bl{color:var(--accent)}
+.sheet[data-tpl="poster"] .book .bt{font-weight:400;font-size:1.3rem}
+.sheet[data-tpl="poster"] .book .bm{color:rgba(255,255,255,.7)}
+.sheet[data-tpl="poster"][data-drop="1"] p.t.first:not(:empty)::first-letter{font-weight:400}
+.sheet[data-tpl="poster"] h2.st{font-weight:400;font-size:1.6rem;letter-spacing:0}
+.sheet[data-tpl="poster"] h2.st::before{display:inline-block;width:.62em;height:.62em;margin:0 .45em 0 0;vertical-align:.04em}
+.sheet[data-tpl="poster"] .q{border:0;background:var(--tint);border-left:10px solid var(--accent);text-align:left;padding:1.4em 1.6em}
+.sheet[data-tpl="poster"] .q::before{display:none}
+.sheet[data-tpl="poster"] .q .qt{font-family:var(--ui);font-weight:700;font-size:1.3rem;line-height:1.6;letter-spacing:-.02em}
+.sheet[data-tpl="poster"] figure.im img{border-radius:0}
+.sheet[data-tpl="poster"] .lcard{border:2px solid var(--ink);border-radius:0;background:none}
+.sheet[data-tpl="poster"] .tags span{background:var(--ink);color:#fff;border-radius:0}
+.sheet[data-tpl="poster"] .colo{border-top:5px solid var(--ink)}
+.sheet[data-tpl="classic"]{--paper:#f6f0e1;--ink:#2b2520;--muted:#857a68;--line:#cdbf9f;--accent:#a8322a;--tint:#ece3cd;--mark:#ead9a2;--head:'Song Myung','Gowun Batang','Batang',serif;--body:'Gowun Batang','Batang',serif}
+.sheet[data-tpl="classic"] .pin::before{content:"";display:block;height:4px;border-top:1px solid var(--ink);border-bottom:3px solid var(--ink);margin-bottom:34px}
+.sheet[data-tpl="classic"] .pin>.phead{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:0 20px}
+.sheet[data-tpl="classic"] .pin>.phead .kicker{writing-mode:vertical-rl;display:block;background:var(--accent);color:#fff;padding:12px 7px;border-radius:3px;font-family:var(--head);font-size:1rem;letter-spacing:.3em;margin:0;font-weight:400}
+.sheet[data-tpl="classic"] .pin>.phead .kicker::after{display:none}
+.sheet[data-tpl="classic"] .pin>.phead .ptitle{writing-mode:vertical-rl;height:clamp(250px,40vw,330px);font-weight:400;font-size:clamp(1.9rem,4.6vw,2.5rem);line-height:1.45;letter-spacing:.04em}
+.sheet[data-tpl="classic"] .pin>.phead .psub{writing-mode:vertical-rl;height:clamp(250px,40vw,330px);margin:0;font-size:1rem;line-height:1.9}
+.sheet[data-tpl="classic"] .pin>.phead .byline{flex:0 0 100%;justify-content:center;border-top:1px solid var(--line);margin-top:30px}
+.sheet[data-tpl="classic"] .book{background:none;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;border-radius:0;margin-top:42px}
+.sheet[data-tpl="classic"] .book .bt{font-weight:400;font-size:1.25rem}
+.sheet[data-tpl="classic"] p.t{line-height:2.1}
+.sheet[data-tpl="classic"][data-drop="1"] p.t.first:not(:empty)::first-letter{font-weight:400}
+.sheet[data-tpl="classic"] h2.st{text-align:center;font-weight:400;font-size:1.4rem}
+.sheet[data-tpl="classic"] h2.st::before{content:"\25C6";width:auto;height:auto;background:none;color:var(--accent);font-size:.55rem;margin-bottom:10px}
+.sheet[data-tpl="classic"] .q{border-color:var(--ink)}
+.sheet[data-tpl="classic"] .q .qt{font-size:1.25rem}
+.sheet[data-tpl="classic"] figure.im img{box-sizing:border-box;border:1px solid var(--ink);padding:5px;background:#fffdf6;border-radius:0}
+.sheet[data-tpl="classic"] .lcard{border-radius:0;border-color:var(--ink);background:none}
+.sheet[data-tpl="classic"] .tags span{background:none;border:1px solid var(--accent);border-radius:2px}
+.sheet[data-tpl="classic"] .colo{border-top:4px double var(--ink)}
+.sheet[data-tpl="classic"] .sep::before{content:"\25C7\00A0\25C7\00A0\25C7";letter-spacing:.4em;padding-left:.4em;font-size:.8rem}
+.sheet[data-tpl="xmas"]{--paper:#fffaf1;--ink:#26332c;--muted:#7f8a80;--line:#e6dcc6;--accent:#b8322e;--tint:#f4ecda;--mark:#f6dc9c;--head:'Gowun Batang','Batang',serif;--body:'Gowun Batang','Batang',serif;--g:#1f5c44;--gold:#c39a3e}
+.sheet[data-tpl="xmas"] .pin>.phead{padding-top:52px;text-align:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Cpath d='M0 4 Q30 26 60 4 Q90 26 120 4' fill='none' stroke='%2326332c' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='17.5' r='5.2' fill='%23b8322e'/%3E%3Ccircle cx='45' cy='17.5' r='5.2' fill='%23c39a3e'/%3E%3Ccircle cx='75' cy='17.5' r='5.2' fill='%231f5c44'/%3E%3Ccircle cx='105' cy='17.5' r='5.2' fill='%23c39a3e'/%3E%3C/svg%3E") repeat-x 50% 0}
+.sheet[data-tpl="xmas"] .pin>.phead .kicker{justify-content:center;padding-left:.34em}
+.sheet[data-tpl="xmas"] .pin>.phead .kicker::before{content:"";flex:0 0 46px;height:1px;background:var(--accent);opacity:.65}
+.sheet[data-tpl="xmas"] .pin>.phead .ptitle{color:var(--g)}
+.sheet[data-tpl="xmas"] .pin>.phead .ptitle::after{content:"\2605";display:block;color:var(--gold);font-size:1rem;line-height:1;margin-top:16px;letter-spacing:0}
+.sheet[data-tpl="xmas"] .pin>.phead .byline{justify-content:center}
+.sheet[data-tpl="xmas"] .book{border:5px solid transparent;border-radius:12px;background:linear-gradient(var(--paper),var(--paper)) padding-box,repeating-linear-gradient(-45deg,var(--accent) 0 9px,#fff 9px 18px) border-box}
+.sheet[data-tpl="xmas"] .book .bl{color:var(--g)}
+.sheet[data-tpl="xmas"] h2.st{text-align:center;color:var(--g)}
+.sheet[data-tpl="xmas"] h2.st::before{content:"\2605";width:auto;height:auto;background:none;color:var(--gold);font-size:.85rem;margin-bottom:8px}
+.sheet[data-tpl="xmas"] .q{border:0;background:var(--g);color:#fff;border-radius:10px;padding:1.7em 1.6em 1.5em;outline:1px dashed rgba(255,255,255,.6);outline-offset:-8px}
+.sheet[data-tpl="xmas"] .q::before{color:var(--gold)}
+.sheet[data-tpl="xmas"] .q .qs{color:rgba(255,255,255,.78)}
+.sheet[data-tpl="xmas"] figure.im img{box-sizing:border-box;border:4px solid #fff;border-radius:10px;box-shadow:0 0 0 2px var(--g)}
+.sheet[data-tpl="xmas"] .lcard{border:1.5px solid var(--g);border-radius:10px;background:#fff}
+.sheet[data-tpl="xmas"] .tags span{color:#fff;background:var(--accent)}
+.sheet[data-tpl="xmas"] .tags span:nth-child(even){background:var(--g)}
+.sheet[data-tpl="xmas"] .colo{border-top:3px double var(--g)}
+.sheet[data-tpl="xmas"] .sep{color:var(--gold);letter-spacing:.5em}
+.sheet[data-tpl="xmas"] .sep::before{content:"\2605\00A0\2605\00A0\2605";padding-left:.5em;font-size:.85rem}
+.sheet[data-tpl="yearend"]{--paper:#fff;--ink:#1d2333;--muted:#7c8294;--line:#e3e1da;--accent:#b08a3c;--tint:#f5f2ea;--mark:#f3e3b5;--head:'Song Myung','Noto Serif KR',serif;--body:'Noto Serif KR','Batang',serif;--night:#141c33}
+.sheet[data-tpl="yearend"]:not([data-cover="full"]) .pin{padding-top:0}
+.sheet[data-tpl="yearend"] .pin>.phead{margin-inline:calc(-1 * clamp(22px,8vw,96px));padding:62px clamp(22px,8vw,96px) 48px;color:#fff;text-align:center;background:radial-gradient(1.8px 1.8px at 7% 22%,#fff 55%,transparent 60%),radial-gradient(1.2px 1.2px at 15% 61%,#ffe9a8 55%,transparent 60%),radial-gradient(2.2px 2.2px at 24% 14%,#ffe9a8 55%,transparent 60%),radial-gradient(1.3px 1.3px at 33% 78%,#fff 55%,transparent 60%),radial-gradient(1.5px 1.5px at 42% 9%,#fff 55%,transparent 60%),radial-gradient(1.2px 1.2px at 55% 86%,#ffe9a8 55%,transparent 60%),radial-gradient(2px 2px at 63% 12%,#fff 55%,transparent 60%),radial-gradient(1.3px 1.3px at 72% 70%,#fff 55%,transparent 60%),radial-gradient(1.7px 1.7px at 81% 20%,#ffe9a8 55%,transparent 60%),radial-gradient(1.2px 1.2px at 89% 58%,#fff 55%,transparent 60%),radial-gradient(2.2px 2.2px at 95% 12%,#fff 55%,transparent 60%),radial-gradient(1.2px 1.2px at 3% 84%,#fff 55%,transparent 60%),radial-gradient(1.4px 1.4px at 48% 30%,#ffe9a8 55%,transparent 60%),radial-gradient(1.1px 1.1px at 91% 88%,#ffe9a8 55%,transparent 60%),linear-gradient(180deg,#0f1630,#1f2b52)}
+.sheet[data-tpl="yearend"] .pin>.phead .kicker{justify-content:center;color:#e7c877;padding-left:.34em}
+.sheet[data-tpl="yearend"] .pin>.phead .kicker::before{content:"";flex:0 0 46px;height:1px;background:#e7c877;opacity:.65}
+.sheet[data-tpl="yearend"] .pin>.phead .kicker::after{background:#e7c877}
+.sheet[data-tpl="yearend"] .pin>.phead .ptitle{font-weight:400;font-size:clamp(2rem,5vw,2.9rem);line-height:1.42;letter-spacing:0}
+.sheet[data-tpl="yearend"] .pin>.phead .psub{color:rgba(255,255,255,.8)}
+.sheet[data-tpl="yearend"] .pin>.phead .byline{justify-content:center;color:rgba(255,255,255,.72);border-top-color:rgba(231,200,119,.45)}
+.sheet[data-tpl="yearend"] .pin>.phead .byline b{color:#f3dc9c}
+.sheet[data-tpl="yearend"] .book{border-top:2px solid var(--accent);border-radius:0}
+.sheet[data-tpl="yearend"] .book .bt{font-weight:400;font-size:1.25rem}
+.sheet[data-tpl="yearend"][data-drop="1"] p.t.first:not(:empty)::first-letter{font-weight:400}
+.sheet[data-tpl="yearend"] h2.st{text-align:center;font-weight:400;font-size:1.4rem}
+.sheet[data-tpl="yearend"] h2.st::before{width:1px;height:26px;margin:0 auto 14px}
+.sheet[data-tpl="yearend"] .q{border-color:var(--accent)}
+.sheet[data-tpl="yearend"] .q .qt{font-size:1.22rem}
+.sheet[data-tpl="yearend"] figure.im img{border-radius:2px}
+.sheet[data-tpl="yearend"] .lcard{border-radius:2px;background:none}
+.sheet[data-tpl="yearend"] .tags span{background:var(--night);color:#f3dc9c;border-radius:2px}
+.sheet[data-tpl="yearend"] .colo{border-top:1px solid var(--accent)}
+.sheet[data-tpl="yearend"] .sep{color:var(--accent)}
+@media (max-width:560px){
+.sheet[data-tpl="news"] .pbody{column-count:1}
+}
+@media print{
+.sheet[data-tpl="news"] .mast{margin:0 12mm}
+.sheet[data-tpl="news"]>.cover{margin:4mm 12mm 0}
+.sheet[data-tpl="news"] .pin{padding-top:7mm}
+.sheet[data-tpl="news"] .pbody{column-gap:8mm}
+.sheet[data-tpl="lit"] .mast{padding:0 12mm 3mm}
+.sheet[data-tpl="lit"] .pin{padding-top:11mm}
+.sheet[data-tpl="lit"] .cover2{margin:9mm -12mm 0}
+.sheet[data-tpl="note"] .pin::before{left:6mm}
+.sheet[data-tpl="mini"] .pin{padding:14mm 30mm 0}
+.sheet[data-tpl="poster"] .pin>.phead{margin-inline:-12mm;padding:13mm 12mm 11mm}
+.sheet[data-tpl="yearend"] .pin>.phead{margin-inline:-12mm;padding:15mm 12mm 12mm}
 }
 </style>
 
@@ -330,7 +596,23 @@ body[data-mode="view"] .vend{display:flex}
   .popwrap{position:static}
   .pop{left:10px;right:10px;top:calc(100% + 6px);width:auto;max-height:70vh;overflow:auto}
 }
-@media print{.bar,.guide,.notes,.origin,.dock,.toast,.tbar,.nbar,.vend,dialog{display:none !important}main{padding:0}}
+.tpl{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -16px 40px -18px rgba(0,0,0,.45);font-family:var(--ui);padding:11px 16px 12px}
+.tpl[hidden]{display:none}
+.tph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1290px;margin:0 auto 8px}
+.tph b{font-size:.95rem}
+.tph span{flex:1;min-width:14em;font-size:.8rem;color:var(--muted);line-height:1.5;word-break:keep-all}
+.tpr{display:flex;gap:8px;overflow-x:auto;max-width:1290px;margin:0 auto;padding:2px 2px 4px}
+.tp{flex:0 0 auto;cursor:pointer;text-align:center;border-radius:8px;padding:5px 5px 4px;border:2px solid transparent}
+.tp:hover{border-color:var(--line)}
+.tp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tp.on{border-color:var(--accent);background:var(--tint)}
+.tp b{display:block;font-size:.78rem;font-weight:600;margin-top:5px;color:var(--ink)}
+.th{display:block;width:92px;height:122px;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:3px}
+.th .sheet{width:840px;max-width:none;min-height:1110px;margin:0;transform:scale(.1096);transform-origin:0 0;box-shadow:none;border-radius:0;pointer-events:none}
+body.tplopen main{padding-bottom:236px}
+body.tplopen .toast{bottom:250px}
+@media (max-width:760px){.tph span{flex-basis:100%;order:3}.tph b{margin-right:auto}body.tplopen main{padding-bottom:320px}body.tplopen .toast{bottom:330px}}
+@media print{.bar,.guide,.notes,.origin,.dock,.toast,.tbar,.nbar,.vend,.tpl,dialog{display:none !important}main{padding:0 !important}}
 </style>
 </head>
 <body data-theme="paper" data-font="buri" data-mode="orig">
@@ -417,6 +699,10 @@ body[data-mode="view"] .vend{display:flex}
   <article class="sheet" id="sheet" data-dyn></article>
   <div class="vend"><button type="button" class="tb" data-cmd="goEdit">다시 고치기</button><button type="button" class="tb" data-cmd="print">인쇄하기</button><button type="button" class="tb" data-cmd="publish">발행하기(PDF)</button><button type="button" class="tb pri" data-cmd="submit">제출 파일 받기</button></div>
 </main>
+<div class="tpl" id="tplbar" hidden>
+  <div class="tph"><b>템플릿 고르기</b><span id="tplmsg" data-dyn></span><button type="button" class="tb" data-cmd="tplClose">닫기</button><button type="button" class="tb pri" data-cmd="tplGo" id="tplgo">PDF로 저장</button></div>
+  <div class="tpr" id="tplrow" data-dyn></div>
+</div>
 
 <div class="dock" id="dock">
   <span class="dl">넣기</span>
@@ -446,6 +732,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => 'b' + Math.random().toString(36).slice(2, 9);
 const AREAS = ['내용 이해 및 요약', '관점과 해석의 타당성', '자기화 및 확장', '구성의 체계성', '표현의 정확성', '그 밖'];
 const THEMES = ['paper', 'dawn', 'forest', 'apricot'], FONTS = ['buri', 'gowun', 'clean'], COVERS = ['top', 'full', 'none'];
+const TPLS = [['basic', '기본'], ['lit', '문학전집'], ['mag', '잡지'], ['news', '신문'], ['mini', '미니멀'], ['note', '공책'], ['pastel', '파스텔'], ['poster', '포스터'], ['classic', '고전'], ['xmas', '크리스마스'], ['yearend', '연말']];
 const PT = (() => { const d = document.createElement('div'); d.setAttribute('contenteditable', 'plaintext-only'); return d.contentEditable === 'plaintext-only'; })();
 
 const KEEP = '@keep', LIM = { s: 500, m: 20000, l: 200000 };
@@ -455,7 +742,7 @@ function stamp(d = new Date()) { return `${d.getMonth() + 1}. ${d.getDate()}. ${
 function tstamp(d = new Date()) { return `${z2(d.getMonth() + 1)}${z2(d.getDate())}_${z2(d.getHours())}${z2(d.getMinutes())}`; }
 function today() { const d = new Date(); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; }
 function blank() {
-  return { v: 1, hakbun: '', name: '', date: today(), theme: 'paper', font: 'buri', coverLayout: 'top', dropcap: true, showNotes: true,
+  return { v: 1, hakbun: '', name: '', date: today(), theme: 'paper', font: 'buri', tpl: 'basic', coverLayout: 'top', dropcap: true, showNotes: true,
     kicker: '서평', title: '', subtitle: '', cover: { src: '', cap: '', credit: '' },
     book: { title: '', author: '', publisher: '', cover: '', oneline: '' },
     blocks: [{ id: uid(), type: 'p', html: '' }], tags: '', notes: [{ area: '', fb: '', why: '', fix: '' }],
@@ -495,7 +782,7 @@ const str = (v, max = LIM.m) => typeof v === 'string' ? v.slice(0, max) : '';
 function normalize(o) {
   const s = blank(); if (!o || typeof o !== 'object') return s;
   for (const k of ['hakbun', 'name', 'date', 'kicker', 'title', 'subtitle', 'tags']) s[k] = str(o[k], LIM.s);
-  s.theme = THEMES.includes(o.theme) ? o.theme : 'paper'; s.font = FONTS.includes(o.font) ? o.font : 'buri';
+  s.theme = THEMES.includes(o.theme) ? o.theme : 'paper'; s.font = FONTS.includes(o.font) ? o.font : 'buri'; s.tpl = TPLS.some(x => x[0] === o.tpl) ? o.tpl : 'basic';
   s.coverLayout = COVERS.includes(o.coverLayout) ? o.coverLayout : 'top';
   s.dropcap = o.dropcap !== false; s.showNotes = o.showNotes !== false;
   const c = o.cover || {}; s.cover = { src: imgSrc(c.src), cap: str(c.cap, LIM.s), credit: str(c.credit, LIM.s) };
@@ -617,11 +904,14 @@ ${origChanged(s) ? `<p class="rnote"><b>2단계로 넘긴 뒤 1단계 원문이 
 ${logs ? `<h2 class="st">작업 기록</h2><ul class="trace">${logs}</ul>` : ''}
 <h2 class="st">고쳐 쓴 서평</h2><p class="rnote">아래에 실은 글입니다. 본문 글자 수 ${c(bodyText(s))} · 사진 ${imgs}장 · 링크 ${links}개</p></div>`;
 }
-function sheetHTML(s, mode) {
+function sheetHTML(s, mode, dup) {
   const E = mode === 'edit', full = s.coverLayout === 'full' && !!s.cover.src;
-  let h = full ? `<div class="hero">${coverHTML(s, E)}${headHTML(s, E)}</div>` : coverHTML(s, E);
+  let h = mode === 'view' ? `<div class="mast"><span>${esc($('.brand .bk').textContent)}</span><b>${esc(s.kicker.trim() || '서평')}</b><span>${esc(s.date)}</span></div>` : '';
+  h += full ? `<div class="hero">${coverHTML(s, E)}${headHTML(s, E)}</div>` : coverHTML(s, E);
   h += covcapHTML(s, E);
-  h += `<div class="pin">${full ? '' : headHTML(s, E)}${bookHTML(s, E)}<div class="pbody">${blocksHTML(s, E)}</div>`;
+  /* 제목 아래에 대표 사진을 두는 템플릿용 사본(화면 미리보기와 견본에만 넣는다) */
+  const c2 = dup && !full && mode === 'view' ? coverHTML(s, false).replace('class="cover"', 'class="cover cover2"') + covcapHTML(s, false).replace('class="covcap"', 'class="covcap covcap2"') : '';
+  h += `<div class="pin">${full ? '' : headHTML(s, E) + c2}${bookHTML(s, E)}<div class="pbody">${blocksHTML(s, E)}</div>`;
   h += E ? ed('div', 'tagsed', s.tags, 'data-f="tags"', '#해시태그 #띄어서 #적기')
     : (tagList(s.tags).length ? `<div class="tags">${tagList(s.tags).map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : '');
   h += `<footer class="colo"><span>${esc($('.brand .bk').textContent)} · 서평</span><span>${esc(s.date)}</span></footer></div>`;
@@ -661,8 +951,8 @@ function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); for 
 function sheetAttrs(el, s) { el.dataset.cover = (s.coverLayout === 'full' && s.cover.src) ? 'full' : s.coverLayout; el.dataset.drop = s.dropcap ? '1' : '0'; }
 function render() {
   document.body.dataset.theme = state.theme; document.body.dataset.font = state.font; document.body.dataset.mode = mode;
-  sheetAttrs(sheet, state);
-  sheet.innerHTML = sheetHTML(state, mode);
+  sheetAttrs(sheet, state); sheet.dataset.tpl = mode === 'view' ? state.tpl : 'basic'; if (mode !== 'view') closeTpl();
+  sheet.innerHTML = sheetHTML(state, mode, mode === 'view');
   $('#noteRows').innerHTML = notesHTML(state);
   $('#originBody').innerHTML = mode === 'orig' ? originHTML(state) : '';
   $('#origRef').innerHTML = mode === 'edit' ? origRefHTML(state) : '';
@@ -905,7 +1195,7 @@ const fileStem = () => ([vis(state.hakbun), vis(state.name)].filter(Boolean).joi
 
 /* ---------- 발행 ---------- */
 function docHTML(title, inner) {
-  const s = state, fonts = $$('head link[rel="stylesheet"]').map(l => l.outerHTML).join('\n');
+  const s = state, fonts = $$('head link[rel="stylesheet"]:not([data-tpl])').map(l => l.outerHTML).join('\n');
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -941,7 +1231,7 @@ function recordJSON() {
   const rec = { v: 2, hakbun: s.hakbun.trim(), name: s.name.trim(), book: { title: s.book.title, author: s.book.author, publisher: s.book.publisher, oneline: s.book.oneline },
     original: { title: first.title, text: first.text, movedAt: s.orig.snap ? s.orig.snap.at : s.orig.at },
     originalNow: origChanged(s) ? { title: s.orig.title, text: s.orig.text } : null, notes: notesFilled(s),
-    final: { title: s.title, subtitle: s.subtitle, body, tags: s.tags, date: s.date, cover: hasCover ? { cap: s.cover.cap, credit: s.cover.credit } : null },
+    final: { title: s.title, subtitle: s.subtitle, body, tags: s.tags, date: s.date, template: (TPLS.find(x => x[0] === s.tpl) || TPLS[0])[1], cover: hasCover ? { cap: s.cover.cap, credit: s.cover.credit } : null },
     media: { images: s.blocks.filter(b => b.type === 'img' && b.src).length + (hasCover ? 1 : 0), links: s.blocks.filter(b => b.type === 'link' && linkUrl(b.url)).length },
     trace: s.log, madeAt: new Date().toISOString() };
   return JSON.stringify(rec).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
@@ -979,6 +1269,33 @@ async function readyToPublish(kind) {
     if (go === null) return false;
   }
   return true;
+}
+/* 발행 템플릿 고르기: 미리보기 아래에 내 글로 만든 작은 견본을 늘어놓는다 */
+let tplKind = '';
+const smalls = new Map();
+function smallOf(src) {
+  if (!src) return Promise.resolve(''); if (smalls.has(src)) return Promise.resolve(smalls.get(src));
+  return new Promise(res => { const im = new Image(), fin = v => { smalls.set(src, v); res(v); };
+    im.onload = () => { try { const w = Math.min(360, im.naturalWidth) || 1, c = document.createElement('canvas'); c.width = w; c.height = Math.max(1, Math.round(im.naturalHeight * w / (im.naturalWidth || 1)));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); fin(c.toDataURL('image/jpeg', .72)); } catch (e) { fin(src); } };
+    im.onerror = () => fin(src); im.src = src; });
+}
+async function openTpl(kind) {
+  tplKind = kind; if (mode !== 'view') setMode('view'); if (mode !== 'view') return;
+  const s = copyS(state); s.blocks = s.blocks.slice(0, 6);
+  s.cover.src = await smallOf(s.cover.src); s.book.cover = await smallOf(s.book.cover);
+  for (const b of s.blocks) if (b.type === 'img') b.src = await smallOf(b.src);
+  const a = document.createElement('i'); sheetAttrs(a, s); const inner = sheetHTML(s, 'view', true);
+  $('#tplrow').innerHTML = TPLS.map(([id, nm]) => `<div class="tp${id === state.tpl ? ' on' : ''}" role="button" tabindex="0" data-cmd="tpl" data-v="${id}" aria-pressed="${id === state.tpl}"><span class="th"><article class="sheet" data-tpl="${id}" data-cover="${a.dataset.cover}" data-drop="${a.dataset.drop}" inert>${inner}</article></span><b>${nm}</b></div>`).join('');
+  $('#tplgo').textContent = kind === 'publish' ? 'PDF로 저장' : '인쇄하기';
+  $('#tplmsg').textContent = kind === 'publish' ? '인쇄 창에서 대상(프린터)을 「PDF로 저장」으로 바꾸고 저장하세요. 아이패드는 인쇄 화면 위쪽의 공유 단추를 눌러 「파일에 저장」을 고르세요.' : '';
+  $('#tplbar').hidden = false; document.body.classList.add('tplopen'); window.scrollTo({ top: 0, behavior: 'instant' });
+  const on = $('#tplrow .tp.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function closeTpl() { const b = $('#tplbar'); if (!b || b.hidden) return; b.hidden = true; $('#tplrow').innerHTML = ''; document.body.classList.remove('tplopen'); }
+function pickTpl(v) {
+  if (!TPLS.some(x => x[0] === v)) return; state.tpl = v; if (mode === 'view') sheet.dataset.tpl = v;
+  $$('#tplrow .tp').forEach(n => { const on = n.dataset.v === v; n.classList.toggle('on', on); n.setAttribute('aria-pressed', on); }); touch();
 }
 function setMode(m) {
   if (m !== 'orig' && !state.orig.moved && !demo) m = 'orig';
@@ -1096,7 +1413,8 @@ document.addEventListener('keydown', e => {
   const K = c => e.code === 'Key' + c || (e.key || '').toUpperCase() === c;
   if (mod && e.altKey && K('E')) { e.preventDefault(); teacher(); return; }
   if (mod && !e.altKey && K('S')) { e.preventDefault(); midsave(); return; }
-  if (e.key === 'Escape') { $$('.pop').forEach(p => { p.hidden = true; }); return; }
+  if (e.key === 'Escape') { $$('.pop').forEach(p => { p.hidden = true; }); if (!$('#dlg').open) closeTpl(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && T.classList && T.classList.contains('tp')) { e.preventDefault(); pickTpl(T.dataset.v); return; }
   if (mod && !e.altKey && (K('Z') || K('Y')) && !T.closest('dialog') && !document.body.classList.contains('teach')) {
     if (e.isComposing) return; e.preventDefault(); if (K('Y') || e.shiftKey) redoOnce(); else undoOnce(); return;
   }
@@ -1296,10 +1614,11 @@ async function cmd(name, el) {
       await leaveDemo(); const had = hasContent(state); if (had) keepBackup('되살리기'); else { lastBackup = null; DB.set('backup', '').catch(() => {}); showRestore(); }
       adopt(normalize(o)); mode = state.orig.moved ? 'edit' : 'orig'; activeId = null; render(); touch(); window.scrollTo({ top: 0, behavior: 'instant' }); toast('바꾸기 전 글을 다시 열었습니다.'); break; }
     case 'submit': if (await readyToPublish('submit')) { const name = `제출용_서평_${fileStem()}_${tstamp()}.html`; download(name, submitHTML(), 'text/html'); toast(`「${name}」 파일을 다운로드 폴더에 받았습니다. 이 파일을 선생님께 제출하세요.`); } break;
-    case 'publish': if (await readyToPublish('publish')) {
-      const ok = await ask({ title: 'PDF로 저장하기', text: '인쇄 창이 열리면 대상(프린터)을 「PDF로 저장」으로 바꾸고 「저장」을 누르세요. 아이패드는 인쇄 화면 위쪽의 공유 단추를 눌러 「파일에 저장」을 고르세요.', ok: '인쇄 창 열기' });
-      if (ok) { setMode('view'); setTimeout(() => window.print(), 250); } } break;
-    case 'print': if (await readyToPublish('print')) { setMode('view'); setTimeout(() => window.print(), 250); } break;
+    case 'publish': if (await readyToPublish('publish')) await openTpl('publish'); break;
+    case 'print': if (await readyToPublish('print')) await openTpl('print'); break;
+    case 'tpl': pickTpl(el.dataset.v); break;
+    case 'tplClose': closeTpl(); break;
+    case 'tplGo': if (mode === 'view') { try { await document.fonts.ready; } catch (e) {} window.print(); } break;
   }
 }
 
@@ -1320,7 +1639,7 @@ function saveSheet() {
   $$('.tbar', d).forEach(n => n.remove()); $$('.pop', d).forEach(n => { n.hidden = true; });
   $$('.nbar, #miRestore', d).forEach(n => { n.hidden = true; }); const dk = $('#dock', d); dk.classList.remove('off'); dk.removeAttribute('style');
   const b = $('body', d); b.className = ''; b.dataset.theme = 'paper'; b.dataset.font = 'buri'; b.dataset.mode = 'orig';
-  const sh = $('#sheet', d); sh.removeAttribute('data-cover'); sh.removeAttribute('data-drop'); $('#dlg', d).removeAttribute('open');
+  const sh = $('#sheet', d); sh.removeAttribute('data-cover'); sh.removeAttribute('data-drop'); sh.removeAttribute('data-tpl'); $('#tplbar', d).hidden = true; $('#dlg', d).removeAttribute('open');
   let m = $('meta[name="edited-by-teacher"]', d); if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'edited-by-teacher'); $('head', d).appendChild(m); }
   m.setAttribute('content', new Date().toISOString());
   download('서평_발행하기_전자학습지.html', '<!doctype html>\n' + d.outerHTML, 'text/html');
@@ -1333,7 +1652,7 @@ try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
 const pageTitle = document.title;
 window.addEventListener('beforeprint', () => { if (mode !== 'view') { mode = 'view'; render(); } document.title = `서평_${fileStem()}`; });
 window.addEventListener('afterprint', () => { document.title = pageTitle; });
-window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce };
+window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce, tpl: pickTpl, tpls: TPLS };
 /* 같은 학습지를 탭 두 곳에 열면 알려 준다 */
 function tabs() {
   try {
