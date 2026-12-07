@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>연설 돌아보기 면담</title>
+<style>
+:root{--bg:#F4F2ED;--ink:#14181D;--sub:#5B6068;--line:#14181D;--soft:#DAD6CC;--me:#DCEBFF;--key:#FFE95C;--warn:#A4432B}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* 들어오는 화면 */
+#gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.box{width:100%;max-width:420px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:26px 22px}
+.box h1{font-size:21px;margin:0 0 2px}
+.sub{font-size:13px;color:var(--sub);margin-bottom:20px}
+.box label{display:block;font-size:14px;font-weight:bold;margin-bottom:6px}
+#code{width:100%;font:inherit;font-size:22px;letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:12px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+#code::placeholder{letter-spacing:.06em;color:#B5B0A4}
+#code:focus,#text:focus{outline:3px solid #9CC3FF;outline-offset:1px}
+.btn{display:block;width:100%;text-align:center;font-size:18px;font-weight:bold;background:var(--key);border:1.6px solid var(--line);border-radius:12px;padding:13px;margin-top:14px}
+.btn:disabled{background:#EEE9D2;color:#8C8876;cursor:default}
+.err{color:var(--warn);font-size:14.5px;margin-top:12px;min-height:1.7em}
+
+/* 대화 화면 */
+#chat{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;background:#fff;border-left:1.5px solid var(--line);border-right:1.5px solid var(--line)}
+@media (max-width:780px){#chat{border:0}}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1.5px solid var(--line);background:#fff}
+header .t{flex:1;min-width:0}
+header h1{font-size:16px;margin:0;line-height:1.35}
+header .topic{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small{flex:none;font-size:14px;font-weight:bold;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 13px}
+#list{flex:1;overflow-y:auto;padding:16px 14px 8px;background:var(--bg);overscroll-behavior:contain}
+.row{display:flex;margin:0 0 12px}
+.row.me{justify-content:flex-end}
+.bub{max-width:82%;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.row.bot .bub{border-top-left-radius:5px}
+.row.me .bub{background:var(--me);border-top-right-radius:5px}
+.row.me.off .bub{opacity:.55}
+.dots{display:inline-flex;gap:5px;align-items:center;height:1.7em}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.25;animation:dot 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+#retry{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#FBEEE9;border-top:1.5px solid var(--line);color:var(--warn);font-size:14.5px}
+#retry span{flex:1}
+#retry button{flex:none;font-size:14px;font-weight:bold;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--ink)}
+#form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1.5px solid var(--line);background:#fff}
+#text{flex:1;min-width:0;font:inherit;font-size:16px;line-height:1.55;resize:none;max-height:38vh;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#send{flex:none;font-size:16px;font-weight:bold;background:var(--key);border:1.6px solid var(--line);border-radius:12px;padding:10px 16px}
+#send:disabled{background:#EEE9D2;color:#8C8876;cursor:default}
+#done{flex:none;padding:14px;border-top:1.5px solid var(--line);background:#fff;text-align:center;font-weight:bold}
+#done .btn{max-width:260px;margin:10px auto 0;font-size:16px;padding:9px}
+
+/* 내 글 보기 */
+#mine{position:fixed;inset:0;z-index:10;display:flex;justify-content:flex-end;background:rgba(20,24,29,.35)}
+#mine .sheet{width:100%;max-width:560px;height:100%;background:#fff;border-left:1.5px solid var(--line);display:flex;flex-direction:column}
+#mine .top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1.5px solid var(--line)}
+#mine .tab{font-size:15px;font-weight:bold;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 14px}
+#mine .tab[aria-selected="true"]{background:var(--key)}
+#mine .sp{flex:1}
+#mineBody{flex:1;overflow-y:auto;padding:14px 16px 40px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.8}
+#mineDates{font-size:13px;color:var(--sub);margin-bottom:10px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<main id="gate">
+  <form class="box" id="gateForm" autocomplete="off">
+    <h1>연설 돌아보기 면담</h1>
+    <div class="sub">2학년 화법과 언어</div>
+    <label for="code">개인 코드</label>
+    <input id="code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ABCD-2345" aria-describedby="gateErr">
+    <button class="btn" id="go" type="submit">시작하기</button>
+    <div class="err" id="gateErr" role="alert"></div>
+  </form>
+</main>
+
+<main id="chat" hidden>
+  <header>
+    <div class="t">
+      <h1>연설 돌아보기 면담</h1>
+      <div class="topic" id="topic"></div>
+    </div>
+    <button class="small" id="openMine" type="button">내 글 보기</button>
+  </header>
+  <div id="list" role="log" aria-live="polite" aria-label="면담 대화"></div>
+  <div id="retry" hidden><span id="retryMsg"></span><button type="button" id="retryBtn">다시 보내기</button></div>
+  <form id="form">
+    <textarea id="text" rows="1" maxlength="1500" placeholder="여기에 답을 쓰세요" aria-label="답"></textarea>
+    <button id="send" type="submit">보내기</button>
+  </form>
+  <div id="done" hidden>
+    <div>면담이 끝났습니다.</div>
+    <button class="btn" id="again" type="button" hidden>처음부터 다시</button>
+  </div>
+</main>
+
+<div id="mine" hidden role="dialog" aria-modal="true" aria-label="내 글">
+  <div class="sheet">
+    <div class="top">
+      <button class="tab" type="button" id="tabO" aria-selected="true">개요서</button>
+      <button class="tab" type="button" id="tabS" aria-selected="false">연설문</button>
+      <span class="sp"></span>
+      <button class="small" type="button" id="closeMine">닫기</button>
+    </div>
+    <div id="mineBody"><div id="mineDates"></div><div id="mineText"></div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  var API = LOCAL ? "http://" + location.hostname + ":8800" : "https://speech-interview.twospear1.workers.dev";
+  var KEEP = "speech-interview-code";
+  var COARSE = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { code: "", answers: 0, ended: false, busy: false, test: false, pending: null, outline: "", speech: "", dates: [] };
+
+  function norm(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  async function call(path, body) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 150000);
+    try {
+      var r = await fetch(API + path, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        signal: ctl.signal, cache: "no-store", referrerPolicy: "no-referrer"
+      });
+      var j = {};
+      try { j = await r.json(); } catch (e) { j = {}; }
+      return { status: r.status, body: j };
+    } catch (e) {
+      return { status: 0, body: { error: "서버에 연결하지 못했습니다. 잠시 뒤에 다시 하세요." } };
+    } finally { clearTimeout(timer); }
+  }
+
+  // ── 들어오기 ──
+  function gateBusy(on) {
+    $("go").disabled = on; $("code").disabled = on;
+    $("go").textContent = on ? "여는 중입니다" : "시작하기";
+  }
+
+  async function enter(code, restart) {
+    $("gateErr").textContent = "";
+    gateBusy(true);
+    var r = null;
+    for (var i = 0; i < 8; i++) {
+      r = await call("/api/enter", { code: code, restart: Boolean(restart) });
+      if (r.status === 409 && r.body && r.body.busy) { await sleep(2500); continue; }
+      break;
+    }
+    gateBusy(false);
+    if (r.status !== 200) {
+      if (r.status === 404) { try { sessionStorage.removeItem(KEEP); } catch (e) {} }
+      showGate(r.body && r.body.error ? r.body.error : "들어가지 못했습니다. 다시 누르세요.");
+      return false;
+    }
+    st.code = code;
+    try { sessionStorage.setItem(KEEP, code); } catch (e) {}
+    render(r.body);
+    return true;
+  }
+
+  function showGate(msg) {
+    $("chat").hidden = true; $("gate").hidden = false;
+    $("gateErr").textContent = msg || "";
+    if (!COARSE) $("code").focus();
+  }
+
+  $("code").addEventListener("input", function () {
+    var c = norm(this.value).slice(0, 8);
+    this.value = c.length > 4 ? c.slice(0, 4) + "-" + c.slice(4) : c;
+  });
+  $("gateForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = norm($("code").value);
+    if (c.length !== 8) { $("gateErr").textContent = "코드 여덟 자를 모두 쓰세요."; return; }
+    enter(c, false);
+  });
+
+  // ── 대화 ──
+  function bubble(who, text, extra) {
+    var row = document.createElement("div");
+    row.className = "row " + who + (extra ? " " + extra : "");
+    var b = document.createElement("div");
+    b.className = "bub";
+    b.textContent = text;
+    row.appendChild(b);
+    $("list").appendChild(row);
+    $("list").scrollTop = $("list").scrollHeight;
+    return row;
+  }
+
+  function typing(on) {
+    var old = $("typing");
+    if (old) old.remove();
+    if (!on) return;
+    var row = document.createElement("div");
+    row.className = "row bot"; row.id = "typing";
+    row.setAttribute("aria-label", "답을 쓰는 중입니다");
+    row.innerHTML = '<div class="bub"><span class="dots"><i></i><i></i><i></i></span></div>';
+    $("list").appendChild(row);
+    $("list").scrollTop = $("list").scrollHeight;
+  }
+
+  function lock(on) {
+    st.busy = on;
+    $("send").disabled = on; $("text").disabled = on;
+  }
+
+  function finish() {
+    st.ended = true;
+    $("form").hidden = true; $("retry").hidden = true; $("done").hidden = false;
+    $("again").hidden = !st.test;
+  }
+
+  function render(v) {
+    st.answers = v.answers || 0; st.ended = Boolean(v.ended); st.test = Boolean(v.test);
+    st.outline = v.outline || ""; st.speech = v.speech || ""; st.dates = v.dates || []; st.pending = null;
+    $("topic").textContent = v.topic ? "주제 · " + v.topic : "";
+    $("list").textContent = "";
+    (v.turns || []).forEach(function (t) { bubble(t.who === "me" ? "me" : "bot", t.say); });
+    $("gate").hidden = true; $("chat").hidden = false;
+    $("retry").hidden = true; $("done").hidden = true; $("form").hidden = false;
+    lock(false);
+    if (st.ended) finish(); else if (!COARSE) $("text").focus();
+    $("list").scrollTop = $("list").scrollHeight;
+  }
+
+  function grow() {
+    var t = $("text");
+    t.style.height = "auto";
+    t.style.height = Math.min(t.scrollHeight + 3, Math.round(window.innerHeight * 0.38)) + "px";
+  }
+
+  // text 를 n 번째 답으로 보낸다. row 는 화면에 이미 그려 둔 내 말.
+  async function deliver(text, n, row) {
+    lock(true); $("retry").hidden = true; typing(true);
+    var r = null;
+    for (var i = 0; i < 40; i++) {
+      r = await call("/api/say", { code: st.code, text: text, n: n });
+      if (r.status === 409 && r.body && r.body.busy) { await sleep(3000); continue; }
+      break;
+    }
+    typing(false);
+    var b = r.body || {};
+    if (r.status === 200) {
+      st.pending = null;
+      if (b.refused) { // 서버가 이 말을 받지 못했다. 고쳐서 다시 보내게 한다.
+        row.classList.add("off");
+        bubble("bot", b.say);
+        lock(false);
+        $("text").value = text; grow();
+        if (!COARSE) $("text").focus();
+        return;
+      }
+      st.answers = b.answers;
+      bubble("bot", b.say);
+      if (b.ended) { finish(); return; }
+      lock(false);
+      if (!COARSE) $("text").focus();
+      return;
+    }
+    if (r.status === 409 && (b.reload || b.ended)) { // 화면과 서버가 어긋났다. 서버의 대화로 다시 그린다.
+      st.pending = null;
+      var okay = await enter(st.code, false);
+      if (!okay) lock(false);
+      return;
+    }
+    if (r.status === 404) { st.pending = null; lock(false); showGate(b.error); return; }
+    st.pending = { text: text, n: n, row: row };
+    $("retryMsg").textContent = b.error || "보내지 못했습니다.";
+    $("retry").hidden = false;
+    $("send").disabled = true; $("text").disabled = true;
+    st.busy = false;
+  }
+
+  function submit() {
+    if (st.busy || st.ended || st.pending) return;
+    var text = $("text").value.trim();
+    if (!text) return;
+    $("text").value = ""; grow();
+    var row = bubble("me", text);
+    deliver(text, st.answers + 1, row);
+  }
+
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+  $("text").addEventListener("input", grow);
+  $("text").addEventListener("keydown", function (e) {
+    // 한글을 조합하는 중의 Enter 는 보내지 않는다. 손가락으로 쓰는 기기에서는 Enter 가 줄 바꿈이다.
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && !COARSE) { e.preventDefault(); submit(); }
+  });
+  $("retryBtn").addEventListener("click", function () {
+    if (!st.pending || st.busy) return;
+    var p = st.pending;
+    deliver(p.text, p.n, p.row);
+  });
+  $("again").addEventListener("click", function () {
+    if (!st.test) return;
+    $("chat").hidden = true; $("gate").hidden = false;
+    enter(st.code, true);
+  });
+
+  // ── 내 글 보기 ──
+  function showMine(which) {
+    $("tabO").setAttribute("aria-selected", which === "o" ? "true" : "false");
+    $("tabS").setAttribute("aria-selected", which === "s" ? "true" : "false");
+    $("mineDates").textContent = st.dates.length ? "낸 날짜\n" + st.dates.join("\n") : "";
+    $("mineText").textContent = which === "o" ? st.outline : st.speech;
+    $("mineBody").scrollTop = 0;
+  }
+  $("openMine").addEventListener("click", function () { showMine("o"); $("mine").hidden = false; $("closeMine").focus(); });
+  $("closeMine").addEventListener("click", function () { $("mine").hidden = true; $("openMine").focus(); });
+  $("mine").addEventListener("click", function (e) { if (e.target === this) $("mine").hidden = true; });
+  $("tabO").addEventListener("click", function () { showMine("o"); });
+  $("tabS").addEventListener("click", function () { showMine("s"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("mine").hidden) $("mine").hidden = true; });
+
+  // ── 처음 열 때: 주소 끝의 코드(#코드)나 이 탭에 남은 코드로 바로 들어간다 ──
+  function takeHash() { // 주소 끝의 코드를 읽고 주소에서는 지운다
+    var c = "";
+    try { c = norm(decodeURIComponent(location.hash.replace(/^#/, ""))); } catch (e) { c = ""; }
+    if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+    return c.length === 8 ? c : "";
+  }
+  // 이 화면을 열어 둔 채로 개인 주소를 누르면 화면이 새로 열리지 않는다. 그때도 그 코드로 들어간다.
+  window.addEventListener("hashchange", function () {
+    var c = takeHash();
+    if (!c || c === st.code || st.busy || $("go").disabled) return;
+    $("code").value = c.slice(0, 4) + "-" + c.slice(4);
+    enter(c, false);
+  });
+  var fromHash = takeHash();
+  var kept = "";
+  try { kept = norm(sessionStorage.getItem(KEEP)); } catch (e) {}
+  var first = fromHash || (kept.length === 8 ? kept : "");
+  if (API.indexOf("__") === 0) {
+    showGate("서버 주소가 아직 없습니다. 선생님께 말씀드리세요.");
+    $("go").disabled = true;
+  } else if (first) {
+    $("code").value = first.slice(0, 4) + "-" + first.slice(4);
+    enter(first, false);
+  } else if (!COARSE) { $("code").focus(); }
+})();
+</script>
+</body>
+</html>
