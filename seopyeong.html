@@ -878,6 +878,7 @@ main{padding:0 clamp(10px,3vw,24px)}
 .origin h2{font-family:var(--head);font-size:1.25rem;margin:0 0 6px}
 .origin>p{font-family:var(--ui);font-size:.86rem;color:var(--muted);margin:0 0 20px;line-height:1.7;word-break:keep-all}
 .ofields{display:grid;grid-template-columns:1fr 1fr 2fr 1.4fr;gap:10px;margin-bottom:12px}
+.ofields.p5{grid-template-columns:1fr 1fr .9fr 2fr 1.3fr}
 .ofields label,.olab{display:block;font-family:var(--ui);font-size:.7rem;letter-spacing:.1em;color:var(--muted);font-weight:600;margin:0 2px 5px}
 .of{font-family:var(--ui);font-size:.95rem;line-height:1.6;min-height:1.6em;padding:8px 12px;border-radius:8px;background:var(--tint);overflow-wrap:anywhere}
 .otitle{font-family:var(--head);font-weight:700;font-size:1.3rem;line-height:1.5;padding:10px 14px;border-radius:8px;background:var(--tint);margin-bottom:12px;word-break:keep-all}
@@ -998,7 +999,7 @@ body[data-mode="view"] .vend{display:flex}
   .vend{margin:-40px 4px 90px}
   body[data-mode="edit"] .sheet{margin-bottom:210px}
   .ncols{grid-template-columns:1fr}
-  .ofields{grid-template-columns:1fr 1fr}
+  .ofields,.ofields.p5{grid-template-columns:1fr 1fr}
   .seg button{padding:6px 11px}
   .cnt{display:none}
   .blk .bctl{right:0;top:-34px;flex-direction:row}
@@ -1063,8 +1064,9 @@ body.tplopen .toast{bottom:250px}
     </div>
     <div class="popwrap"><button type="button" class="tb" data-pop="popFile">파일</button>
       <div class="pop" id="popFile" hidden>
-        <button type="button" class="mi" data-cmd="midsave"><b>중간 저장</b><span>지금까지 쓴 글과 사진을 파일로 받습니다.</span></button>
-        <button type="button" class="mi" data-cmd="loadJson"><b>이어 쓰기</b><span>중간 저장한 파일을 엽니다.</span></button>
+        <button type="button" class="mi" data-cmd="midsave"><b>중간 저장</b><span>지금까지 쓴 글과 사진을 서버에 저장합니다.</span></button>
+        <button type="button" class="mi" data-cmd="loadServer"><b>서버에서 불러오기</b><span>서버에 저장한 글을 엽니다.</span></button>
+        <button type="button" class="mi" data-cmd="loadJson"><b>파일로 이어 쓰기</b><span>중간 저장 파일(.json)을 엽니다.</span></button>
         <button type="button" class="mi" data-cmd="sample"><b>예시 글 보기</b><span>완성한 글의 예시입니다.</span></button>
         <button type="button" class="mi" data-cmd="reset"><b>처음부터 새로 쓰기</b><span>지금 글을 모두 지웁니다.</span></button>
         <button type="button" class="mi" data-cmd="restore" id="miRestore" hidden><b>바꾸기 전 글 되살리기</b><span data-dyn></span></button>
@@ -1158,7 +1160,7 @@ function blank() {
     kicker: '서평', title: '', subtitle: '', cover: { src: '', cap: '', credit: '' },
     book: { title: '', author: '', publisher: '', cover: '', oneline: '' },
     blocks: [{ id: uid(), type: 'p', html: '' }], tags: '', notes: [{ area: '', fb: '', why: '', fix: '' }],
-    orig: { title: '', text: '', at: '', moved: false, snap: null }, log: [], sync: { id: '', who: '', sub: '' } };
+    orig: { title: '', text: '', at: '', moved: false, snap: null }, log: [], sync: { id: '', who: '', sub: '', full: '' }, pin: '' };
 }
 
 /* ---------- 안전하게 다듬기 ---------- */
@@ -1219,7 +1221,8 @@ function normalize(o) {
   const g = o.orig || {}, p = g.snap && typeof g.snap === 'object' ? { title: str(g.snap.title, LIM.s), text: str(g.snap.text, LIM.l), at: str(g.snap.at, 40) } : null;
   s.orig = { title: str(g.title, LIM.s), text: str(g.text, LIM.l), at: str(g.at, 40), moved: !!g.moved, snap: p };
   s.log = (Array.isArray(o.log) ? o.log : []).slice(-60).map(x => ({ t: str(x && x.t, 40), e: str(x && x.e, 20), f: str(x && x.f, 200), d: str(x && x.d, 300) })).filter(x => x.e);
-  const y = o.sync && typeof o.sync === 'object' ? o.sync : {}; s.sync = { id: /^[a-f0-9]{32}$/.test(y.id) ? y.id : '', who: str(y.who, 20), sub: str(y.sub, 40) };
+  const y = o.sync && typeof o.sync === 'object' ? o.sync : {}; s.sync = { id: /^[a-f0-9]{32}$/.test(y.id) ? y.id : '', who: str(y.who, 20), sub: str(y.sub, 40), full: str(y.full, 400) };
+  s.pin = str(o.pin, 12);
   return s;
 }
 
@@ -1301,7 +1304,7 @@ function tagList(t) { return String(t || '').split(/[\s,#]+/).map(x => x.trim())
 function notesFilled(s) { return s.notes.filter(n => n.fb.trim() || n.why.trim() || n.fix.trim()); }
 function bodyText(s) { let t = ''; s.blocks.forEach(b => { if (b.type === 'p') t += plain(b.html); else if (b.type === 'h' || b.type === 'quote') t += b.text; }); return t; }
 function origChanged(s) { const p = s.orig.snap; return !!p && (p.text.trim() !== s.orig.text.trim() || p.title.trim() !== s.orig.title.trim()); }
-const LOGS = { start: '2단계를 시작함', refill: '2단계 글을 원문으로 다시 채움', load: '중간 저장 파일을 불러옴', who: '학번·이름을 바꿈' };
+const LOGS = { start: '2단계를 시작함', refill: '2단계 글을 원문으로 다시 채움', load: '중간 저장 파일을 불러옴', sload: '서버에 저장한 글을 불러옴', who: '학번·이름을 바꿈' };
 function recordHTML(s) {
   const who = [s.hakbun, s.name].filter(x => x.trim()).join(' ');
   const meta = [s.book.title.trim() ? '『' + s.book.title.trim() + '』' : '', s.book.author.trim(), s.date.trim()].filter(Boolean).join(' · ');
@@ -1338,9 +1341,10 @@ function notesHTML(s) {
 }
 function originHTML(s) {
   const o = s.orig;
-  return `${!o.moved && !o.text.trim() ? '<div class="resume"><span>중간 저장한 파일이 있으면 열어서 이어 쓰세요.</span><button type="button" class="ghost" data-cmd="loadJson">중간 저장 파일 열기</button></div>' : ''}<div class="ofields">
+  return `${!o.moved && !o.text.trim() ? (SYNC.api ? '<div class="resume"><span>서버에 저장한 글이 있으면 불러와서 이어 쓰세요.</span><button type="button" class="ghost" data-cmd="loadServer">서버에서 불러오기</button></div>' : '<div class="resume"><span>중간 저장한 파일이 있으면 열어서 이어 쓰세요.</span><button type="button" class="ghost" data-cmd="loadJson">중간 저장 파일 열기</button></div>') : ''}<div class="ofields${SYNC.api ? ' p5' : ''}">
     <div><label>학번</label>${ed('div', 'of', s.hakbun, 'data-f="hakbun"', '예: 20101')}</div>
-    <div><label>이름</label>${ed('div', 'of', s.name, 'data-f="name"', '이름')}</div>
+    <div><label>이름</label>${ed('div', 'of', s.name, 'data-f="name"', '이름')}</div>${SYNC.api ? `
+    <div><label>이어 쓰기 번호</label>${ed('div', 'of', s.pin, 'data-f="pin"', '숫자 4자리')}</div>` : ''}
     <div><label>읽은 책</label>${ed('div', 'of', s.book.title, 'data-f="book.title"', '책 제목')}</div>
     <div><label>지은이</label>${ed('div', 'of', s.book.author, 'data-f="book.author"', '지은이')}</div></div>
     <span class="olab">서평 제목</span>${ed('div', 'otitle', o.title, 'data-f="orig.title"', '처음 붙인 제목 (없으면 비워 두세요)')}
@@ -1464,6 +1468,18 @@ async function loadDraft() {
 const SYNC = { api: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8810` : location.origin === 'https://mubiemuby.github.io' ? 'https://seopyeong-store.twospear1.workers.dev' : '',
   pub: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqgXbn5ArvxVnamulcl/2s0Yv0OU3wqPhIh8RajAuHIJFar6SrceX+KvpfBMEnJ7QPCKgBBjnZWA18NqtxeC2sCUyq8n1YTWfqbIj3Mtqbp2A0OWGOS6gg59+mtqaBqg9Dlu588izvxaMF3RAz2IoBP86ipyO+4RzvqGn97qZvg3MhHbTVy7yWPqXY3AHwrsAHzJAeEYth3wnK9jy1giV18CT8FdfhaBMI/1ucWOkm2ejqrQqjRCcMBQvHiIHNfp274+figxk2hsz5dBB7m0cLfeF4xP85AJ8fCjhblCsw21ABSndJzbccDO9B3yLxfZ9ods42BKcmoORI4mt55N2kwIDAQAB', gap: 60000, first: 15000 };
 let syncT = null, syncAt = 0, syncBusy = false, syncDirty = false, syncOkAt = '', syncKey = null, syncFails = 0;
+/* 학생 열쇠: 학번과 이어 쓰기 번호에서 뽑는다. 앞 절반은 서버에서 내 글을 찾는 값, 뒤 절반은 내 글을 잠그고 푸는 열쇠다 */
+const pinOk = () => /^\d{4}$/.test(vis(state.pin));
+let mineMemo = null;
+async function mineKeys(hakbun, pin) {
+  const tag = `${hakbun}|${pin}`; if (mineMemo && mineMemo.tag === tag) return mineMemo;
+  const te = new TextEncoder(), base = await crypto.subtle.importKey('raw', te.encode(tag), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: te.encode('seopyeong-student-v1'), iterations: 200000, hash: 'SHA-256' }, base, 384));
+  mineMemo = { tag, lid: Array.from(bits.slice(0, 16), x => x.toString(16).padStart(2, '0')).join(''), key: await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+  return mineMemo;
+}
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const photoSig = () => [state.cover.src, state.book.cover].concat(state.blocks.map(b => b.src || '')).filter(v => /^data:image\//.test(v)).map(v => v.length + v.slice(-6)).join(',').slice(0, 380);
 const b64 = u => { u = new Uint8Array(u); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t); };
 function syncReady() { return !demo && !!SYNC.api && !!(window.crypto && crypto.subtle) && !!state.sync && /^\d{5}$/.test(vis(state.hakbun)) && !!vis(state.name) && (!!vis(state.orig.text) || state.orig.moved); }
 function syncSoon(ms) {
@@ -1481,11 +1497,13 @@ async function syncNow(leaving) {
     if (!state.sync.id || (state.sync.who && state.sync.who !== who)) { state.sync.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); state.sync.sub = ''; }
     if (state.sync.who !== who) { state.sync.who = who; quickSave(); clearTimeout(saveT); saveT = setTimeout(save, 500); }
     const body = JSON.stringify(Object.assign({ _t: stateT || Date.now(), _mode: mode }, state), (k, v) => typeof v === 'string' && v.length > 3000 && /^data:image\//.test(v) ? KEEP : v);
-    const head = JSON.stringify({ h: who, n: vis(state.name), b: vis(state.book.title), st: state.orig.moved ? 2 : 1, oc: state.orig.text.replace(/\s/g, '').length, ec: bodyText(state).replace(/\s/g, '').length, nf: notesFilled(state).length, t: Date.now() });
+    const head = JSON.stringify({ p: pinOk() ? vis(state.pin) : '', h: who, n: vis(state.name), b: vis(state.book.title), st: state.orig.moved ? 2 : 1, oc: state.orig.text.replace(/\s/g, '').length, ec: bodyText(state).replace(/\s/g, '').length, nf: notesFilled(state).length, t: Date.now() });
     if (!syncKey) syncKey = await crypto.subtle.importKey('spki', Uint8Array.from(atob(SYNC.pub), c => c.charCodeAt(0)), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
     const raw = crypto.getRandomValues(new Uint8Array(32)), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
     const hi = crypto.getRandomValues(new Uint8Array(12)), bi = crypto.getRandomValues(new Uint8Array(12)), te = new TextEncoder();
-    const pack = JSON.stringify({ id: state.sync.id, wk: b64(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, syncKey, raw)),
+    let mine = null, sk = '';
+    if (pinOk()) { mine = await mineKeys(who, vis(state.pin)); const si = crypto.getRandomValues(new Uint8Array(12)), sc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: si }, mine.key, raw)); const j = new Uint8Array(12 + sc.length); j.set(si); j.set(sc, 12); sk = b64(j); }
+    const pack = JSON.stringify({ lid: mine ? mine.lid : '', sk, id: state.sync.id, wk: b64(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, syncKey, raw)),
       hi: b64(hi), head: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: hi }, k, te.encode(head))),
       bi: b64(bi), body: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: bi }, k, te.encode(body))) });
     /* 글 꼴(text/plain)로 보내면 브라우저가 미리 묻는 요청을 따로 보내지 않는다 */
@@ -1499,7 +1517,110 @@ async function syncNow(leaving) {
   if (syncFails > 1 && again) again = Math.min(SYNC.gap * Math.pow(2, syncFails - 1), 600000); /* 잇달아 못 보내면 사이를 늘린다 */
   syncBusy = false;
   if (syncDirty && !syncT) syncT = setTimeout(syncNow, again || SYNC.gap);
+  if (done && !leaving && pinOk() && photoSig() !== state.sync.full && Date.now() - fullAt > 300000) fullUpload().catch(() => {});
   return done;
+}
+/* 글 전체(사진 포함)를 학생 열쇠로 잠가 서버에 올린다. 다른 기기에서 불러올 때 쓰는 것이다 */
+let fullAt = 0, fullBusy = false;
+async function postJ(path, o, tries = 3) {
+  for (let i = 0; ; i++) {
+    let r = null;
+    try { r = await fetch(SYNC.api + path, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(o), cache: 'no-store', referrerPolicy: 'no-referrer' }); } catch (e) {}
+    if (r && r.ok) return r.json();
+    if (r && r.status < 500 && r.status !== 429) { const e = new Error('refused'); e.status = r.status; throw e; }
+    if (i >= tries - 1) { const e = new Error('unreachable'); e.status = r ? r.status : 0; throw e; }
+    await new Promise(f => setTimeout(f, 1500 * (i + 1)));
+  }
+}
+async function fullUpload() {
+  if (fullBusy) throw new Error('busy');
+  fullBusy = true;
+  try {
+    const mine = await mineKeys(vis(state.hakbun), vis(state.pin)), sig = photoSig(), id = state.sync.id;
+    const txt = JSON.stringify(Object.assign({ kind: 'seopyeong-work', savedAt: new Date().toISOString(), _t: stateT || Date.now() }, state));
+    const iv = crypto.getRandomValues(new Uint8Array(12)), ct = b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, mine.key, new TextEncoder().encode(txt)));
+    const P = 400000, total = Math.ceil(ct.length / P);
+    if (total > 40) { const e = new Error('big'); e.big = true; throw e; }
+    const up = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+    for (let n = 0; n < total; n++) await postJ('/api/full/part', { id, up, n, total, data: ct.slice(n * P, (n + 1) * P) });
+    await postJ('/api/full/done', { id, up, total, iv: b64(iv) });
+    fullAt = Date.now(); if (state.sync.id === id) { state.sync.full = sig; quickSave(); clearTimeout(saveT); saveT = setTimeout(save, 500); }
+  } finally { fullBusy = false; }
+}
+/* 중간 저장: 서버에 저장한다. 서버에 못 올리면 예전처럼 파일로 받는다 */
+async function midsave() {
+  if (demo) return toast('예시 글은 저장하지 않습니다.');
+  if (!hasContent(state)) return toast('적은 글이 없습니다.');
+  if (!SYNC.api || !(window.crypto && crypto.subtle)) return midsaveFile();
+  const where = state.orig.moved ? 'edit' : 'orig';
+  if (!/^\d{5}$/.test(vis(state.hakbun))) { toast('학번을 다섯 자리로 적으세요.'); goField(where, where === 'edit' ? '#sheet [data-f="hakbun"]' : '#originBody [data-f="hakbun"]'); return; }
+  if (!vis(state.name)) { toast('이름을 적으세요.'); goField(where, where === 'edit' ? '#sheet [data-f="name"]' : '#originBody [data-f="name"]'); return; }
+  if (!vis(state.orig.text) && !state.orig.moved) { toast('서평 글을 적은 뒤에 저장하세요.'); return; }
+  if (!pinOk()) {
+    const a = await ask({ title: '이어 쓰기 번호를 정하세요', text: '다른 기기에서 이 글을 불러올 때 학번과 함께 넣는 번호입니다.', fields: [{ k: 'pin', label: '숫자 4자리', ph: '예: 4821' }], ok: '정하기' });
+    if (!a) return;
+    if (!/^\d{4}$/.test(a.pin)) return toast('숫자 네 자리로 정하세요.');
+    remember(); state.pin = a.pin; if (mode === 'orig') render(); touch();
+  }
+  toast('서버에 저장하는 중입니다.');
+  try {
+    clearTimeout(saveT); await save();
+    for (let i = 0; (syncBusy || fullBusy) && i < 150; i++) await new Promise(f => setTimeout(f, 200));
+    syncDirty = true; if (!(await syncNow(true))) throw new Error('sync');
+    await fullUpload();
+    const d = new Date(); toast(`서버에 저장했습니다. ${d.getHours()}:${z2(d.getMinutes())}`);
+  } catch (e) { midsaveFile(e && e.big ? '사진이 많아 서버에 저장하지 못했습니다.' : '서버에 저장하지 못했습니다.'); }
+}
+/* 서버에서 불러오기: 학번과 이어 쓰기 번호로 내 글을 찾아 푼다 */
+async function loadServer(quiet) {
+  if (!SYNC.api || !(window.crypto && crypto.subtle)) return toast('여기서는 서버에서 불러오지 못합니다.');
+  let hak = vis(state.hakbun), pin = vis(state.pin);
+  if (!quiet) {
+    const a = await ask({ title: '서버에서 불러오기', text: '', fields: [{ k: 'hak', label: '학번', value: /^\d{5}$/.test(hak) ? hak : '', ph: '예: 20101' }, { k: 'pin', label: '이어 쓰기 번호', value: /^\d{4}$/.test(pin) ? pin : '', ph: '숫자 4자리' }], ok: '불러오기' });
+    if (!a) return; hak = a.hak; pin = a.pin;
+    if (!/^\d{5}$/.test(hak) || !/^\d{4}$/.test(pin)) return toast('학번은 숫자 다섯 자리, 이어 쓰기 번호는 숫자 네 자리입니다.');
+    toast('서버에서 찾는 중입니다.');
+  }
+  let got = null, mine = null;
+  try { mine = await mineKeys(hak, pin); got = await postJ('/api/load', { lid: mine.lid }, quiet ? 1 : 3); }
+  catch (e) { if (quiet) return; $('#toast').innerHTML = '';
+    if (e.status === 404) await ask({ title: '서버에 저장한 글이 없습니다', text: '학번과 이어 쓰기 번호를 확인하세요.', ok: '확인', cancel: '' });
+    else toast('서버에서 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 누르세요.');
+    return; }
+  if (quiet && (got.doc.id === state.sync.id || vis(state.orig.text) || state.orig.moved || vis(state.hakbun) !== hak || vis(state.pin) !== pin)) return;
+  const when = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${d.getHours()}:${z2(d.getMinutes())}`; };
+  if (!quiet) $('#toast').innerHTML = '';
+  const was = demo; if (!quiet) await leaveDemo();
+  const ok = await ask({ title: quiet ? '서버에 저장한 글이 있습니다' : '서버의 글로 바꿀까요?', text: `${when(got.doc.updated)}에 저장한 글을 불러옵니다.${hasContent(state) && !quiet ? ' 지금 화면의 글은 바뀝니다.' : ''}`, ok: '불러오기', cancel: quiet ? '새로 쓰기' : '취소' });
+  if (!ok) { if (was) { mode = state.orig.moved ? 'edit' : 'orig'; render(); } return; }
+  toast('불러오는 중입니다.');
+  try {
+    const td = new TextDecoder(), open = async (iv, ct, key) => JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct)));
+    let full = null, quick = null;
+    if (got.full) {
+      const parts = [];
+      for (let n = 0; n < got.full.total; n++) { const p = (await postJ('/api/load/part', { lid: mine.lid, id: got.doc.id, n })).part; if (p.up !== got.full.up) throw new Error('changed'); parts.push(p.data); }
+      full = await open(unb64(got.full.iv), unb64(parts.join('')), mine.key);
+    }
+    if (got.doc.sk) { const j = unb64(got.doc.sk), k = await crypto.subtle.importKey('raw', await crypto.subtle.decrypt({ name: 'AES-GCM', iv: j.slice(0, 12) }, mine.key, j.slice(12)), 'AES-GCM', false, ['decrypt']);
+      quick = await open(unb64(got.doc.bi), unb64(got.doc.body), k); }
+    /* 통째로 올린 것(사진 있음)과 자동으로 전달된 글(사진 없음) 가운데 더 늦은 글을 쓰고, 사진은 통째로 올린 것에서 채운다 */
+    let d = full;
+    if (quick && Array.isArray(quick.blocks) && (!full || (quick._t || 0) > (full._t || 0))) { fillKept(quick, full); d = quick; }
+    if (!d || !Array.isArray(d.blocks)) throw new Error('empty');
+    if (hasContent(state)) keepBackup('서버에서 불러오기');
+    adopt(normalize(d)); state.sync.id = got.doc.id; state.sync.who = vis(state.hakbun); if (!pinOk()) state.pin = pin;
+    logAdd('sload', `서버에 ${when(got.doc.updated)}에 저장된 글`);
+    mode = state.orig.moved ? 'edit' : 'orig'; activeId = null; render(); touch(); window.scrollTo({ top: 0, behavior: 'instant' });
+    toast('서버에 저장한 글을 불러왔습니다.');
+  } catch (e) { toast('서버에서 불러오지 못했습니다. 다시 누르세요.'); }
+}
+/* 빈 학습지에 학번과 이어 쓰기 번호를 적으면 서버에 저장한 글이 있는지 한 번 본다 */
+let peekT = null, peeked = '';
+function peekServer() {
+  if (demo || !SYNC.api || state.orig.moved || vis(state.orig.text) || state.sync.id || !/^\d{5}$/.test(vis(state.hakbun)) || !pinOk()) return;
+  const tag = vis(state.hakbun) + '|' + vis(state.pin); if (tag === peeked) return;
+  clearTimeout(peekT); peekT = setTimeout(() => { if (tag !== vis(state.hakbun) + '|' + vis(state.pin) || $('#dlg').open) return; peeked = tag; loadServer(true); }, 1200);
 }
 /* 선생님께 제출: 제출 파일(처음 쓴 서평 + 고친 기록 + 완성한 글, 사진 포함)을 잠가서 여러 조각으로 나눠 보낸다 */
 let sendBusy = false;
@@ -1814,6 +1935,7 @@ async function startEdit(again, confirmFirst) {
   const miss = [];
   if (!vis(state.hakbun)) miss.push(['학번', '[data-f="hakbun"]']);
   if (!vis(state.name)) miss.push(['이름', '[data-f="name"]']);
+  if (SYNC.api && !pinOk()) miss.push(['이어 쓰기 번호(숫자 4자리)', '[data-f="pin"]']);
   if (!vis(state.orig.text)) miss.push(['서평 글', '[data-f="orig.text"]']);
   if (miss.length) { await ask({ title: '빈칸이 있습니다', text: `${miss.map(m => m[0]).join(', ')} 칸을 먼저 채우세요.`, ok: '적으러 가기', cancel: '' }); goField('orig', '#originBody ' + miss[0][1]); return; }
   if (!again && !/^\d{5}$/.test(vis(state.hakbun))) {
@@ -1883,6 +2005,7 @@ document.addEventListener('input', e => {
   if (!typing) { hist.push(copyS(state)); if (hist.length > 120) hist.shift(); redoS.length = 0; }
   clearTimeout(typing); typing = setTimeout(() => { typing = null; }, 900);
   if (el.dataset.f) setPath(state, el.dataset.f, v);
+  if (el.dataset.f === 'hakbun' || el.dataset.f === 'pin') peekServer();
   else if (el.dataset.b) { const b = getB(el.dataset.b); if (b) b[el.dataset.k] = v; }
   else if (el.dataset.n != null && state.notes[+el.dataset.n]) state.notes[+el.dataset.n][el.dataset.k] = v;
   touch();
@@ -2001,13 +2124,11 @@ async function loadWork(f) {
   mode = state.orig.moved ? 'edit' : 'orig'; activeId = null; render(); touch(); window.scrollTo({ top: 0, behavior: 'instant' });
   toast(when ? `${when}에 중간 저장한 글을 불러왔습니다` : '중간 저장한 글을 불러왔습니다.');
 }
-function midsave() {
-  if (demo) return toast('예시 글은 저장하지 않습니다.');
-  if (!hasContent(state)) return toast('적은 글이 없습니다.');
+function midsaveFile(why) {
   clearTimeout(saveT); save();
   const name = `중간저장_서평_${fileStem()}_${tstamp()}.json`;
   download(name, JSON.stringify(Object.assign({ kind: 'seopyeong-work', savedAt: new Date().toISOString() }, state)), 'application/json');
-  toast(`「${name}」 파일을 다운로드 폴더에 받았습니다. 이어 쓸 때는 「파일」의 「이어 쓰기」에서 이 파일을 여세요.`);
+  toast(`${why ? why + ' ' : ''}「${name}」 파일을 다운로드 폴더에 받았습니다. 이어 쓸 때는 「파일」의 「파일로 이어 쓰기」에서 이 파일을 여세요.`);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && !demo) { clearTimeout(saveT); save(); syncNow(true); } });
 addEventListener('pagehide', () => { if (!demo) syncNow(true); });
@@ -2097,6 +2218,7 @@ async function cmd(name, el) {
       $('#noteRows').innerHTML = notesHTML(state); touch(); if (vis(n.fb + n.why + n.fix)) toast('첨삭 기록을 지웠습니다.', '되돌리기', undoOnce); break; }
     case 'midsave': midsave(); break;
     case 'loadJson': $('#jsonfile').value = ''; $('#jsonfile').click(); break;
+    case 'loadServer': await loadServer(false); break;
     case 'sample': { if (demo) { setMode('view'); break; }
       clearTimeout(saveT); await save(); mine = state; demo = true; state = sampleState(); clearHist(); $('#demobar').hidden = false; setMode('view'); setSaved('예시 글은 자동 저장하지 않습니다.', ''); break; }
     case 'backMine': await leaveDemo(); mode = state.orig.moved ? 'edit' : 'orig'; activeId = null; render(); window.scrollTo({ top: 0, behavior: 'instant' }); toast('내 글로 돌아왔습니다.'); break;
@@ -2149,7 +2271,7 @@ const pageTitle = document.title;
 window.addEventListener('beforeprint', () => { if (mode !== 'view') { mode = 'view'; render(); } document.title = `서평_${fileStem()}`; });
 window.addEventListener('afterprint', () => { document.title = pageTitle; });
 $('#tplrow').addEventListener('wheel', e => { const row = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
-window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce, syncNow: () => { syncDirty = true; return syncNow(); }, get sync() { return { sub: state.sync.sub, id: state.sync.id, okAt: syncOkAt, at: syncAt, dirty: syncDirty, busy: syncBusy, api: SYNC.api }; }, tpl: pickTpl, tpls: TPLS };
+window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce, syncNow: () => { syncDirty = true; return syncNow(); }, loadServer, fullUpload, get sync() { return { pin: state.pin, full: state.sync.full, sub: state.sync.sub, id: state.sync.id, okAt: syncOkAt, at: syncAt, dirty: syncDirty, busy: syncBusy, api: SYNC.api }; }, tpl: pickTpl, tpls: TPLS };
 /* 같은 학습지를 탭 두 곳에 열면 알려 준다 */
 function tabs() {
   try {
