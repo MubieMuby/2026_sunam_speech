@@ -1157,7 +1157,7 @@ function blank() {
     kicker: '서평', title: '', subtitle: '', cover: { src: '', cap: '', credit: '' },
     book: { title: '', author: '', publisher: '', cover: '', oneline: '' },
     blocks: [{ id: uid(), type: 'p', html: '' }], tags: '', notes: [{ area: '', fb: '', why: '', fix: '' }],
-    orig: { title: '', text: '', at: '', moved: false, snap: null }, log: [] };
+    orig: { title: '', text: '', at: '', moved: false, snap: null }, log: [], sync: { id: '', who: '' } };
 }
 
 /* ---------- 안전하게 다듬기 ---------- */
@@ -1218,6 +1218,7 @@ function normalize(o) {
   const g = o.orig || {}, p = g.snap && typeof g.snap === 'object' ? { title: str(g.snap.title, LIM.s), text: str(g.snap.text, LIM.l), at: str(g.snap.at, 40) } : null;
   s.orig = { title: str(g.title, LIM.s), text: str(g.text, LIM.l), at: str(g.at, 40), moved: !!g.moved, snap: p };
   s.log = (Array.isArray(o.log) ? o.log : []).slice(-60).map(x => ({ t: str(x && x.t, 40), e: str(x && x.e, 20), f: str(x && x.f, 200), d: str(x && x.d, 300) })).filter(x => x.e);
+  const y = o.sync && typeof o.sync === 'object' ? o.sync : {}; s.sync = { id: /^[a-f0-9]{32}$/.test(y.id) ? y.id : '', who: str(y.who, 20) };
   return s;
 }
 
@@ -1384,7 +1385,7 @@ function count() {
   const all = t.replace(/\n/g, '').length, ns = t.replace(/\s/g, '').length;
   $('#cnt').textContent = `본문 ${all.toLocaleString()}자 · 공백 빼고 ${ns.toLocaleString()}자`;
 }
-function touch() { count(); stateT = Date.now(); quickSave(); clearTimeout(saveT); saveT = setTimeout(save, 500); }
+function touch() { count(); stateT = Date.now(); quickSave(); clearTimeout(saveT); saveT = setTimeout(save, 500); syncSoon(); }
 
 /* ---------- 되돌리기 (Ctrl+Z, Ctrl+Y) ---------- */
 const copyS = s => Object.assign({}, s, { cover: { ...s.cover }, book: { ...s.book }, orig: { ...s.orig }, blocks: s.blocks.map(b => ({ ...b })), notes: s.notes.map(n => ({ ...n })) });
@@ -1398,7 +1399,7 @@ function timeTravel(from, to) {
   if (!from.length) return toast(from === hist ? '더 되돌릴 것이 없습니다' : '다시 할 것이 없습니다.');
   const key = edKey(document.activeElement), cur = state; clearTimeout(typing); typing = null;
   to.push(copyS(cur)); state = from.pop();
-  state.log = cur.log; state.orig.moved = cur.orig.moved; state.orig.at = cur.orig.at; state.orig.snap = cur.orig.snap;
+  state.log = cur.log; state.orig.moved = cur.orig.moved; state.orig.at = cur.orig.at; state.orig.snap = cur.orig.snap; state.sync = cur.sync;
   const y = window.scrollY; activeId = null; render(); window.scrollTo({ top: y, behavior: 'instant' });
   const el = key && $(key); if (el) caretTo(el, true);
   touch();
@@ -1409,7 +1410,7 @@ function redoOnce() { timeTravel(redoS, hist); }
 /* ---------- 누구의 글인지, 무슨 일이 있었는지 ---------- */
 const whoNow = () => [vis(state.hakbun), vis(state.name)].join(' ').trim();
 function hasContent(s) { return !!(vis(s.orig.text) || vis(s.hakbun) || vis(s.name) || vis(s.title) || s.blocks.some(b => b.type !== 'p' || vis(plain(b.html)))); }
-function adopt(s) { state = s; whoBase = whoNow(); whoLive = null; clearHist(); }
+function adopt(s) { state = s; whoBase = whoNow(); whoLive = null; clearHist(); syncOkAt = ''; syncAt = 0; }
 function logAdd(e, d, f) { state.log.push({ t: stamp(), e, f: f || '', d: d || '' }); if (state.log.length > 60) state.log.splice(0, state.log.length - 60); }
 function logWho() {
   if (!state.orig.moved) { whoBase = whoNow(); return; }
@@ -1425,7 +1426,9 @@ const DB = {
   async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
 };
 let demo = false, mine = null, lastBackup = null;
-function setSaved(long, short) { $('#saved').textContent = long; $('#svd').textContent = short || ''; }
+let savedBase = ['', ''];
+function setSaved(long, short) { savedBase = [long, short || '']; drawSaved(); }
+function drawSaved() { const t = syncOkAt && !demo ? ` · 선생님께 전달됨 ${syncOkAt}` : ''; $('#saved').textContent = savedBase[0] + (savedBase[0] ? t : ''); $('#svd').textContent = savedBase[1] + (savedBase[1] ? t : ''); }
 /* 글자를 칠 때마다 바로 남기는 빠른 저장본(사진은 빼고). 치자마자 새로 고치거나 창을 닫아도 글이 남는다 */
 function quickSave() {
   if (demo) return;
@@ -1454,6 +1457,47 @@ async function loadDraft() {
   if (!d || typeof d !== 'object') return false;
   state = normalize(d); return true;
 }
+/* ---------- 선생님께 자동 전달 (2026-12-11) ---------- */
+/* 쓰는 글을 이 기기에서 잠가 서버로 보낸다. 서버는 잠긴 덩어리만 받아 두고, 담당 선생님의 코드가 있어야 풀린다. 사진은 보내지 않는다.
+   학번(다섯 자리)과 이름을 적고 글을 쓰기 시작하면 보내기 시작하고, 고칠 때마다 1분에 한 번쯤 다시 보낸다. 보내지 못해도 쓰는 데는 지장이 없다. */
+const SYNC = { api: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8810` : location.origin === 'https://mubiemuby.github.io' ? 'https://seopyeong-store.twospear1.workers.dev' : '',
+  pub: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqgXbn5ArvxVnamulcl/2s0Yv0OU3wqPhIh8RajAuHIJFar6SrceX+KvpfBMEnJ7QPCKgBBjnZWA18NqtxeC2sCUyq8n1YTWfqbIj3Mtqbp2A0OWGOS6gg59+mtqaBqg9Dlu588izvxaMF3RAz2IoBP86ipyO+4RzvqGn97qZvg3MhHbTVy7yWPqXY3AHwrsAHzJAeEYth3wnK9jy1giV18CT8FdfhaBMI/1ucWOkm2ejqrQqjRCcMBQvHiIHNfp274+figxk2hsz5dBB7m0cLfeF4xP85AJ8fCjhblCsw21ABSndJzbccDO9B3yLxfZ9ods42BKcmoORI4mt55N2kwIDAQAB', gap: 60000, first: 15000 };
+let syncT = null, syncAt = 0, syncBusy = false, syncDirty = false, syncOkAt = '', syncKey = null;
+const b64 = u => { u = new Uint8Array(u); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t); };
+function syncReady() { return !demo && !!SYNC.api && !!(window.crypto && crypto.subtle) && !!state.sync && /^\d{5}$/.test(vis(state.hakbun)) && !!vis(state.name) && (!!vis(state.orig.text) || state.orig.moved); }
+function syncSoon(ms) {
+  if (!syncReady()) return; syncDirty = true;
+  if (syncT && ms == null) return;
+  clearTimeout(syncT); syncT = setTimeout(syncNow, ms != null ? ms : Math.max(syncAt ? SYNC.gap - (Date.now() - syncAt) : SYNC.first, 1000));
+}
+async function syncNow(leaving) {
+  clearTimeout(syncT); syncT = null;
+  if (!syncDirty || syncBusy || !syncReady()) return;
+  syncBusy = true; syncDirty = false; let again = 0;
+  try {
+    const who = vis(state.hakbun);
+    /* 글마다 번호 하나. 학번이 바뀌면 다른 사람의 글로 보고 새 번호를 쓴다(앞사람 글을 덮어쓰지 않으려는 것) */
+    if (!state.sync.id || (state.sync.who && state.sync.who !== who)) { state.sync.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); }
+    if (state.sync.who !== who) { state.sync.who = who; quickSave(); clearTimeout(saveT); saveT = setTimeout(save, 500); }
+    const body = JSON.stringify(Object.assign({ _t: stateT || Date.now(), _mode: mode }, state), (k, v) => typeof v === 'string' && v.length > 3000 && /^data:image\//.test(v) ? KEEP : v);
+    const head = JSON.stringify({ h: who, n: vis(state.name), b: vis(state.book.title), st: state.orig.moved ? 2 : 1, oc: state.orig.text.replace(/\s/g, '').length, ec: bodyText(state).replace(/\s/g, '').length, nf: notesFilled(state).length, t: Date.now() });
+    if (!syncKey) syncKey = await crypto.subtle.importKey('spki', Uint8Array.from(atob(SYNC.pub), c => c.charCodeAt(0)), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+    const raw = crypto.getRandomValues(new Uint8Array(32)), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+    const hi = crypto.getRandomValues(new Uint8Array(12)), bi = crypto.getRandomValues(new Uint8Array(12)), te = new TextEncoder();
+    const pack = JSON.stringify({ id: state.sync.id, wk: b64(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, syncKey, raw)),
+      hi: b64(hi), head: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: hi }, k, te.encode(head))),
+      bi: b64(bi), body: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: bi }, k, te.encode(body))) });
+    /* 글 꼴(text/plain)로 보내면 브라우저가 미리 묻는 요청을 따로 보내지 않는다 */
+    const r = await fetch(SYNC.api + '/api/save', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: pack, cache: 'no-store', referrerPolicy: 'no-referrer', keepalive: !!leaving && pack.length < 60000 });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.ok && j.skipped) { syncDirty = true; again = 15000; }
+    else if (r.ok) { syncAt = Date.now(); const d = new Date(); syncOkAt = `${d.getHours()}:${z2(d.getMinutes())}`; drawSaved(); }
+    else if (r.status === 429 || r.status >= 500) { syncDirty = true; again = SYNC.gap; }
+  } catch (e) { syncDirty = true; again = SYNC.gap; }
+  syncBusy = false;
+  if (syncDirty && !syncT) syncT = setTimeout(syncNow, again || SYNC.gap);
+}
+
 /* 글을 통째로 바꾸는 일을 하기 직전의 글을 한 벌 남겨 둔다 */
 function keepBackup(why) {
   if (!hasContent(state)) return;
@@ -1926,7 +1970,8 @@ function midsave() {
   download(name, JSON.stringify(Object.assign({ kind: 'seopyeong-work', savedAt: new Date().toISOString() }, state)), 'application/json');
   toast(`「${name}」 파일을 다운로드 폴더에 받았습니다. 이어 쓸 때는 「파일」의 「이어 쓰기」에서 이 파일을 여세요.`);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && !demo) { clearTimeout(saveT); save(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !demo) { clearTimeout(saveT); save(); syncNow(true); } });
+addEventListener('pagehide', () => { if (!demo) syncNow(true); });
 /* 파일을 화면에 떨어뜨려도 다른 쪽으로 넘어가지 않게 하고, 중간 저장 파일이면 이어 쓴다 */
 document.addEventListener('dragover', e => {
   if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault();
@@ -2005,8 +2050,8 @@ async function format(kind) {
 
 async function cmd(name, el) {
   switch (name) {
-    case 'startEdit': await startEdit(false); break;
-    case 'refill': await startEdit(true); break;
+    case 'startEdit': await startEdit(false); syncSoon(3000); break;
+    case 'refill': await startEdit(true); syncSoon(3000); break;
     case 'goEdit': setMode('edit'); break;
     case 'addNote': remember(); state.notes.push({ area: '', fb: '', why: '', fix: '' }); $('#noteRows').innerHTML = notesHTML(state); caretTo($$('#noteRows .nrow').pop().querySelector('.ed'), true); touch(); break;
     case 'delNote': { const n = state.notes[+el.dataset.i]; if (!n) break; remember(); state.notes.splice(+el.dataset.i, 1); if (!state.notes.length) state.notes.push({ area: '', fb: '', why: '', fix: '' });
@@ -2023,7 +2068,7 @@ async function cmd(name, el) {
       let o; try { o = JSON.parse(lastBackup.txt); } catch (e) { toast('남겨 둔 글을 읽지 못했습니다.'); break; }
       await leaveDemo(); const had = hasContent(state); if (had) keepBackup('되살리기'); else { lastBackup = null; DB.set('backup', '').catch(() => {}); showRestore(); }
       adopt(normalize(o)); mode = state.orig.moved ? 'edit' : 'orig'; activeId = null; render(); touch(); window.scrollTo({ top: 0, behavior: 'instant' }); toast('바꾸기 전 글을 다시 열었습니다.'); break; }
-    case 'submit': if (await readyToPublish('submit')) { const name = `제출용_서평_${fileStem()}_${tstamp()}.html`; download(name, submitHTML(), 'text/html'); toast(`「${name}」 파일을 다운로드 폴더에 받았습니다. 이 파일을 선생님께 제출하세요.`); } break;
+    case 'submit': if (await readyToPublish('submit')) { const name = `제출용_서평_${fileStem()}_${tstamp()}.html`; download(name, submitHTML(), 'text/html'); syncSoon(3000); toast(`「${name}」 파일을 다운로드 폴더에 받았습니다. 이 파일을 선생님께 제출하세요.`); } break;
     case 'publish': if (await readyToPublish('publish')) await openTpl('publish'); break;
     case 'print': if (await readyToPublish('print')) await openTpl('print'); break;
     case 'tpl': pickTpl(el.dataset.v); break;
@@ -2064,7 +2109,7 @@ const pageTitle = document.title;
 window.addEventListener('beforeprint', () => { if (mode !== 'view') { mode = 'view'; render(); } document.title = `서평_${fileStem()}`; });
 window.addEventListener('afterprint', () => { document.title = pageTitle; });
 $('#tplrow').addEventListener('wheel', e => { const row = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
-window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce, tpl: pickTpl, tpls: TPLS };
+window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce, syncNow: () => { syncDirty = true; return syncNow(); }, get sync() { return { id: state.sync.id, okAt: syncOkAt, at: syncAt, dirty: syncDirty, busy: syncBusy, api: SYNC.api }; }, tpl: pickTpl, tpls: TPLS };
 /* 같은 학습지를 탭 두 곳에 열면 알려 준다 */
 function tabs() {
   try {
@@ -2087,6 +2132,7 @@ function tabs() {
   }
   try { sessionStorage.setItem('seopyeong-ok', '1'); } catch (e) {}
   adopt(state); mode = state.orig.moved ? 'edit' : 'orig'; render(); tabs();
+  syncSoon(8000); /* 앞 시간에 쓴 글도 열자마자 한 번 보낸다 */
 })();
 })();
 </script>
