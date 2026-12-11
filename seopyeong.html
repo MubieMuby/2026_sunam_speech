@@ -1073,7 +1073,8 @@ body.tplopen .toast{bottom:250px}
     </div>
     <div class="popwrap"><button type="button" class="tb pri" data-pop="popPub">발행·제출</button>
       <div class="pop" id="popPub" hidden>
-        <button type="button" class="mi" data-cmd="submit"><b>제출 파일 받기</b><span>선생님께 제출하는 파일입니다.</span></button>
+        <button type="button" class="mi" data-cmd="send"><b>선생님께 제출하기</b><span>완성한 글을 선생님께 보냅니다.</span></button>
+        <button type="button" class="mi" data-cmd="submit"><b>제출 파일 받기</b><span>제출이 안 될 때 이 파일을 냅니다.</span></button>
         <button type="button" class="mi" data-cmd="publish"><b>발행하기 · PDF로 저장</b><span>완성한 글을 PDF 파일로 저장합니다.</span></button>
         <button type="button" class="mi" data-cmd="print"><b>인쇄하기</b><span>완성한 글을 A4에 맞춰 인쇄합니다.</span></button>
       </div>
@@ -1107,7 +1108,7 @@ body.tplopen .toast{bottom:250px}
   </section>
 
   <article class="sheet" id="sheet" data-dyn></article>
-  <div class="vend"><button type="button" class="tb" data-cmd="goEdit">다시 고치기</button><button type="button" class="tb" data-cmd="print">인쇄하기</button><button type="button" class="tb" data-cmd="publish">발행하기(PDF)</button><button type="button" class="tb pri" data-cmd="submit">제출 파일 받기</button></div>
+  <div class="vend"><button type="button" class="tb" data-cmd="goEdit">다시 고치기</button><button type="button" class="tb" data-cmd="print">인쇄하기</button><button type="button" class="tb" data-cmd="publish">발행하기(PDF)</button><button type="button" class="tb" data-cmd="submit">제출 파일 받기</button><button type="button" class="tb pri" data-cmd="send">선생님께 제출하기</button></div>
 </main>
 <div class="tpl" id="tplbar" hidden>
   <div class="tph"><b>템플릿 고르기</b><span id="tplmsg" data-dyn></span><button type="button" class="tb tpn" data-cmd="tplPrev" aria-label="앞쪽 템플릿 보기">◀</button><button type="button" class="tb tpn" data-cmd="tplNext" aria-label="뒤쪽 템플릿 보기">▶</button><button type="button" class="tb" data-cmd="tplClose">닫기</button><button type="button" class="tb pri" data-cmd="tplGo" id="tplgo">PDF로 저장</button></div>
@@ -1157,7 +1158,7 @@ function blank() {
     kicker: '서평', title: '', subtitle: '', cover: { src: '', cap: '', credit: '' },
     book: { title: '', author: '', publisher: '', cover: '', oneline: '' },
     blocks: [{ id: uid(), type: 'p', html: '' }], tags: '', notes: [{ area: '', fb: '', why: '', fix: '' }],
-    orig: { title: '', text: '', at: '', moved: false, snap: null }, log: [], sync: { id: '', who: '' } };
+    orig: { title: '', text: '', at: '', moved: false, snap: null }, log: [], sync: { id: '', who: '', sub: '' } };
 }
 
 /* ---------- 안전하게 다듬기 ---------- */
@@ -1218,7 +1219,7 @@ function normalize(o) {
   const g = o.orig || {}, p = g.snap && typeof g.snap === 'object' ? { title: str(g.snap.title, LIM.s), text: str(g.snap.text, LIM.l), at: str(g.snap.at, 40) } : null;
   s.orig = { title: str(g.title, LIM.s), text: str(g.text, LIM.l), at: str(g.at, 40), moved: !!g.moved, snap: p };
   s.log = (Array.isArray(o.log) ? o.log : []).slice(-60).map(x => ({ t: str(x && x.t, 40), e: str(x && x.e, 20), f: str(x && x.f, 200), d: str(x && x.d, 300) })).filter(x => x.e);
-  const y = o.sync && typeof o.sync === 'object' ? o.sync : {}; s.sync = { id: /^[a-f0-9]{32}$/.test(y.id) ? y.id : '', who: str(y.who, 20) };
+  const y = o.sync && typeof o.sync === 'object' ? o.sync : {}; s.sync = { id: /^[a-f0-9]{32}$/.test(y.id) ? y.id : '', who: str(y.who, 20), sub: str(y.sub, 40) };
   return s;
 }
 
@@ -1428,7 +1429,7 @@ const DB = {
 let demo = false, mine = null, lastBackup = null;
 let savedBase = ['', ''];
 function setSaved(long, short) { savedBase = [long, short || '']; drawSaved(); }
-function drawSaved() { const t = syncOkAt && !demo ? ` · 선생님께 전달됨 ${syncOkAt}` : ''; $('#saved').textContent = savedBase[0] + (savedBase[0] ? t : ''); $('#svd').textContent = savedBase[1] + (savedBase[1] ? t : ''); }
+function drawSaved() { const t = demo ? '' : (syncOkAt ? ` · 선생님께 전달됨 ${syncOkAt}` : '') + (state.sync && state.sync.sub ? ` · 제출함 ${state.sync.sub}` : ''); $('#saved').textContent = savedBase[0] + (savedBase[0] ? t : ''); $('#svd').textContent = savedBase[1] + (savedBase[1] ? t : ''); }
 /* 글자를 칠 때마다 바로 남기는 빠른 저장본(사진은 빼고). 치자마자 새로 고치거나 창을 닫아도 글이 남는다 */
 function quickSave() {
   if (demo) return;
@@ -1462,7 +1463,7 @@ async function loadDraft() {
    학번(다섯 자리)과 이름을 적고 글을 쓰기 시작하면 보내기 시작하고, 고칠 때마다 1분에 한 번쯤 다시 보낸다. 보내지 못해도 쓰는 데는 지장이 없다. */
 const SYNC = { api: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8810` : location.origin === 'https://mubiemuby.github.io' ? 'https://seopyeong-store.twospear1.workers.dev' : '',
   pub: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqgXbn5ArvxVnamulcl/2s0Yv0OU3wqPhIh8RajAuHIJFar6SrceX+KvpfBMEnJ7QPCKgBBjnZWA18NqtxeC2sCUyq8n1YTWfqbIj3Mtqbp2A0OWGOS6gg59+mtqaBqg9Dlu588izvxaMF3RAz2IoBP86ipyO+4RzvqGn97qZvg3MhHbTVy7yWPqXY3AHwrsAHzJAeEYth3wnK9jy1giV18CT8FdfhaBMI/1ucWOkm2ejqrQqjRCcMBQvHiIHNfp274+figxk2hsz5dBB7m0cLfeF4xP85AJ8fCjhblCsw21ABSndJzbccDO9B3yLxfZ9ods42BKcmoORI4mt55N2kwIDAQAB', gap: 60000, first: 15000 };
-let syncT = null, syncAt = 0, syncBusy = false, syncDirty = false, syncOkAt = '', syncKey = null;
+let syncT = null, syncAt = 0, syncBusy = false, syncDirty = false, syncOkAt = '', syncKey = null, syncFails = 0;
 const b64 = u => { u = new Uint8Array(u); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t); };
 function syncReady() { return !demo && !!SYNC.api && !!(window.crypto && crypto.subtle) && !!state.sync && /^\d{5}$/.test(vis(state.hakbun)) && !!vis(state.name) && (!!vis(state.orig.text) || state.orig.moved); }
 function syncSoon(ms) {
@@ -1472,12 +1473,12 @@ function syncSoon(ms) {
 }
 async function syncNow(leaving) {
   clearTimeout(syncT); syncT = null;
-  if (!syncDirty || syncBusy || !syncReady()) return;
-  syncBusy = true; syncDirty = false; let again = 0;
+  if (!syncDirty || syncBusy || !syncReady()) return false;
+  syncBusy = true; syncDirty = false; let again = 0, done = false;
   try {
     const who = vis(state.hakbun);
     /* 글마다 번호 하나. 학번이 바뀌면 다른 사람의 글로 보고 새 번호를 쓴다(앞사람 글을 덮어쓰지 않으려는 것) */
-    if (!state.sync.id || (state.sync.who && state.sync.who !== who)) { state.sync.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); }
+    if (!state.sync.id || (state.sync.who && state.sync.who !== who)) { state.sync.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); state.sync.sub = ''; }
     if (state.sync.who !== who) { state.sync.who = who; quickSave(); clearTimeout(saveT); saveT = setTimeout(save, 500); }
     const body = JSON.stringify(Object.assign({ _t: stateT || Date.now(), _mode: mode }, state), (k, v) => typeof v === 'string' && v.length > 3000 && /^data:image\//.test(v) ? KEEP : v);
     const head = JSON.stringify({ h: who, n: vis(state.name), b: vis(state.book.title), st: state.orig.moved ? 2 : 1, oc: state.orig.text.replace(/\s/g, '').length, ec: bodyText(state).replace(/\s/g, '').length, nf: notesFilled(state).length, t: Date.now() });
@@ -1490,12 +1491,49 @@ async function syncNow(leaving) {
     /* 글 꼴(text/plain)로 보내면 브라우저가 미리 묻는 요청을 따로 보내지 않는다 */
     const r = await fetch(SYNC.api + '/api/save', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: pack, cache: 'no-store', referrerPolicy: 'no-referrer', keepalive: !!leaving && pack.length < 60000 });
     let j = {}; try { j = await r.json(); } catch (e) {}
+    done = r.ok; syncFails = r.ok ? 0 : syncFails + 1;
     if (r.ok && j.skipped) { syncDirty = true; again = 15000; }
     else if (r.ok) { syncAt = Date.now(); const d = new Date(); syncOkAt = `${d.getHours()}:${z2(d.getMinutes())}`; drawSaved(); }
     else if (r.status === 429 || r.status >= 500) { syncDirty = true; again = SYNC.gap; }
-  } catch (e) { syncDirty = true; again = SYNC.gap; }
+  } catch (e) { syncDirty = true; again = SYNC.gap; syncFails += 1; }
+  if (syncFails > 1 && again) again = Math.min(SYNC.gap * Math.pow(2, syncFails - 1), 600000); /* 잇달아 못 보내면 사이를 늘린다 */
   syncBusy = false;
   if (syncDirty && !syncT) syncT = setTimeout(syncNow, again || SYNC.gap);
+  return done;
+}
+/* 선생님께 제출: 제출 파일(처음 쓴 서평 + 고친 기록 + 완성한 글, 사진 포함)을 잠가서 여러 조각으로 나눠 보낸다 */
+let sendBusy = false;
+async function sendToTeacher() {
+  if (sendBusy) return;
+  if (!SYNC.api || !(window.crypto && crypto.subtle)) return toast('여기서는 선생님께 바로 제출하지 못합니다. 제출 파일을 받아서 내세요.');
+  if (!/^\d{5}$/.test(vis(state.hakbun))) { toast('학번을 다섯 자리로 적으세요.'); goField('edit', '#sheet [data-f="hakbun"]'); return; }
+  sendBusy = true; toast('제출하는 중입니다.');
+  const post = async (path, o) => {
+    for (let i = 0; ; i++) {
+      try { const r = await fetch(SYNC.api + path, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(o), cache: 'no-store', referrerPolicy: 'no-referrer' });
+        if (r.ok) return; if (i >= 2 || (r.status < 500 && r.status !== 429)) throw new Error('refused ' + r.status); }
+      catch (e) { if (i >= 2 || /^refused/.test(e.message)) throw e; }
+      await new Promise(f => setTimeout(f, 1500 * (i + 1)));
+    }
+  };
+  try {
+    clearTimeout(saveT); await save();
+    for (let i = 0; syncBusy && i < 100; i++) await new Promise(f => setTimeout(f, 200));
+    syncDirty = true; if (!(await syncNow())) throw new Error('sync');
+    const html = submitHTML(), te = new TextEncoder();
+    if (!syncKey) syncKey = await crypto.subtle.importKey('spki', Uint8Array.from(atob(SYNC.pub), c => c.charCodeAt(0)), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+    const raw = crypto.getRandomValues(new Uint8Array(32)), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, te.encode(html))), P = 400000, total = Math.ceil(ct.length / P);
+    if (total > 40) { sendBusy = false; return toast('사진이 많아 선생님께 바로 제출하지 못합니다. 제출 파일을 받아서 내세요.'); }
+    const id = state.sync.id, up = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+    for (let n = 0; n < total; n++) await post('/api/submit/part', { id, up, n, total, data: ct.slice(n * P, (n + 1) * P) });
+    await post('/api/submit/done', { id, up, total, wk: b64(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, syncKey, raw)), iv: b64(iv) });
+    const d = new Date(); state.sync.sub = `${d.getMonth() + 1}. ${d.getDate()}. ${d.getHours()}:${z2(d.getMinutes())}`;
+    quickSave(); clearTimeout(saveT); saveT = setTimeout(save, 300); drawSaved();
+    $('#toast').innerHTML = ''; sendBusy = false;
+    await ask({ title: '선생님께 제출했습니다', text: `${vis(state.hakbun)} ${vis(state.name)} · ${state.sync.sub}`, ok: '확인', cancel: '' }); return;
+  } catch (e) { toast('제출하지 못했습니다. 인터넷 연결을 확인하고 다시 누르세요.'); }
+  sendBusy = false;
 }
 
 /* 글을 통째로 바꾸는 일을 하기 직전의 글을 한 벌 남겨 둔다 */
@@ -1697,7 +1735,8 @@ function goField(m, sel) {
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2500); }, 60);
 }
 async function readyToPublish(kind) {
-  const what = kind === 'submit' ? '제출 파일을 받습니다' : kind === 'print' ? '인쇄합니다' : '발행합니다';
+  const send = kind === 'send'; if (send) kind = 'submit';
+  const what = send ? '제출합니다' : kind === 'submit' ? '제출 파일을 받습니다' : kind === 'print' ? '인쇄합니다' : '발행합니다';
   if (!state.orig.moved) { await ask({ title: '2단계를 시작하지 않았습니다', text: `1단계에 처음 쓴 서평을 적고 「이 글로 2단계 시작하기」를 누른 뒤에 ${what}.`, ok: '1단계로 가기', cancel: '' }); setMode('orig'); return false; }
   const miss = [];
   if (!vis(state.hakbun)) miss.push(['학번', 'edit', '#sheet [data-f="hakbun"]']);
@@ -1710,7 +1749,7 @@ async function readyToPublish(kind) {
     state.notes.forEach((n, i) => { if (!K.some(k => vis(n[k[0]]))) return; any++; const k = K.find(k => !vis(n[k[0]])); if (k) { half++; if (!hole) hole = [i, k]; } });
     if (!any || hole) {
       const go = await ask({ title: !any ? '첨삭 기록이 비어 있습니다' : `첨삭 ${hole[0] + 1}번의 「${hole[1][1]}」 칸이 비어 있습니다`,
-        text: (half > 1 ? `덜 적은 첨삭 기록이 ${half}개입니다. ` : '') + '선생님의 첨삭, 고친 의도, 고친 내용을 모두 적어야 합니다.', ok: '적으러 가기', cancel: '그대로 받기' });
+        text: (half > 1 ? `덜 적은 첨삭 기록이 ${half}개입니다. ` : '') + '선생님의 첨삭, 고친 의도, 고친 내용을 모두 적어야 합니다.', ok: '적으러 가기', cancel: send ? '그대로 제출' : '그대로 받기' });
       if (go) { goField('edit', !any ? '#noteRows [data-n="0"][data-k="fb"]' : `#noteRows [data-n="${hole[0]}"][data-k="${hole[1][0]}"]`); return false; }
       if (go === null) return false;
     }
@@ -2069,6 +2108,7 @@ async function cmd(name, el) {
       await leaveDemo(); const had = hasContent(state); if (had) keepBackup('되살리기'); else { lastBackup = null; DB.set('backup', '').catch(() => {}); showRestore(); }
       adopt(normalize(o)); mode = state.orig.moved ? 'edit' : 'orig'; activeId = null; render(); touch(); window.scrollTo({ top: 0, behavior: 'instant' }); toast('바꾸기 전 글을 다시 열었습니다.'); break; }
     case 'submit': if (await readyToPublish('submit')) { const name = `제출용_서평_${fileStem()}_${tstamp()}.html`; download(name, submitHTML(), 'text/html'); syncSoon(3000); toast(`「${name}」 파일을 다운로드 폴더에 받았습니다. 이 파일을 선생님께 제출하세요.`); } break;
+    case 'send': if (demo) { toast('예시 글은 제출하지 않습니다.'); break; } if (await readyToPublish('send')) await sendToTeacher(); break;
     case 'publish': if (await readyToPublish('publish')) await openTpl('publish'); break;
     case 'print': if (await readyToPublish('print')) await openTpl('print'); break;
     case 'tpl': pickTpl(el.dataset.v); break;
@@ -2109,7 +2149,7 @@ const pageTitle = document.title;
 window.addEventListener('beforeprint', () => { if (mode !== 'view') { mode = 'view'; render(); } document.title = `서평_${fileStem()}`; });
 window.addEventListener('afterprint', () => { document.title = pageTitle; });
 $('#tplrow').addEventListener('wheel', e => { const row = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
-window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce, syncNow: () => { syncDirty = true; return syncNow(); }, get sync() { return { id: state.sync.id, okAt: syncOkAt, at: syncAt, dirty: syncDirty, busy: syncBusy, api: SYNC.api }; }, tpl: pickTpl, tpls: TPLS };
+window.__sheet = { get state() { return state; }, load(o) { adopt(normalize(o)); mode = state.orig.moved ? mode : 'orig'; render(); touch(); }, sample: sampleState, publishedHTML, submitHTML, undo: undoOnce, redo: redoOnce, syncNow: () => { syncDirty = true; return syncNow(); }, get sync() { return { sub: state.sync.sub, id: state.sync.id, okAt: syncOkAt, at: syncAt, dirty: syncDirty, busy: syncBusy, api: SYNC.api }; }, tpl: pickTpl, tpls: TPLS };
 /* 같은 학습지를 탭 두 곳에 열면 알려 준다 */
 function tabs() {
   try {
