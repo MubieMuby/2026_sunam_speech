@@ -1341,7 +1341,7 @@ function notesHTML(s) {
 }
 function originHTML(s) {
   const o = s.orig;
-  return `${!o.moved && !o.text.trim() && !SYNC.api ? '<div class="resume"><span>중간 저장한 파일이 있으면 열어서 이어 쓰세요.</span><button type="button" class="ghost" data-cmd="loadJson">중간 저장 파일 열기</button></div>' : ''}<div class="ofields">
+  return `${!o.moved && !o.text.trim() ? '<div class="resume"><span>중간 저장한 파일이 있으면 열어서 이어 쓰세요.</span><button type="button" class="ghost" data-cmd="loadJson">중간 저장 파일 열기</button></div>' : ''}<div class="ofields">
     <div><label>학번</label>${ed('div', 'of', s.hakbun, 'data-f="hakbun"', '예: 20101')}</div>
     <div><label>이름</label>${ed('div', 'of', s.name, 'data-f="name"', '이름')}</div>
     <div><label>읽은 책</label>${ed('div', 'of', s.book.title, 'data-f="book.title"', '책 제목')}</div>
@@ -1603,7 +1603,7 @@ async function login(must) {
   if (!canServe()) { authed = true; return 'local'; }
   let msg = '', hak0 = /^\d{5}$/.test(vis(state.hakbun)) ? vis(state.hakbun) : '';
   for (let turn = 0; turn < 200; turn++) {
-    const a = await ask({ title: '서평 발행하기', text: msg || '처음이면 비밀번호를 새로 정하세요.', fields: [{ k: 'hak', label: '학번', value: hak0, ph: '예: 20101', num: 5 }, { k: 'pin', label: '비밀번호', ph: '숫자 4자리', num: 4, hide: true }], ok: '들어가기', cancel: must ? '' : '취소' });
+    const a = await ask({ title: '서평 발행하기', text: msg || '비밀번호를 정한 적이 없으면 새로 정하세요.', fields: [{ k: 'hak', label: '학번', value: hak0, ph: '예: 20101', num: 5 }, { k: 'pin', label: '비밀번호', ph: '숫자 4자리', num: 4, hide: true }], ok: '들어가기', cancel: must ? '' : '취소' });
     if (!a) { if (must) { await new Promise(f => setTimeout(f, 150)); continue; } return false; }
     hak0 = a.hak;
     if (!/^\d{5}$/.test(a.hak) || !/^\d{4}$/.test(a.pin)) { msg = '학번은 숫자 다섯 자리, 비밀번호는 숫자 네 자리입니다.'; continue; }
@@ -1615,9 +1615,17 @@ async function login(must) {
     $('#toast').innerHTML = '';
     const fresh = () => { if (hasContent(state)) keepBackup('다른 학번으로 들어가기'); adopt(blank()); state.hakbun = hak; state.pin = pin; stateT = Date.now(); how = 'new'; };
     if (err && err.status === 404) {
-      if (local) state.pin = pin;
-      else { const r = await ask({ title: '저장한 글이 없습니다', text: '처음이면 새로 시작하세요. 쓰던 글이 있으면 학번과 비밀번호를 확인하세요.', ok: '새로 시작하기', cancel: '다시 넣기' });
-        if (!r) { msg = ''; continue; } fresh(); }
+      if (local && (state.sync.id || vis(state.orig.text) || state.orig.moved)) state.pin = pin;
+      else { const r = await ask({ title: '처음 정하는 비밀번호입니다', text: '이름을 넣으면 이 비밀번호로 시작합니다. 전에 정한 비밀번호가 있으면 다시 넣으세요.', fields: [{ k: 'name', label: '이름', value: local ? vis(state.name) : '', ph: '이름' }], ok: '시작하기', cancel: '다시 넣기' });
+        if (!r) { msg = ''; continue; }
+        if (!r.name) { msg = '이름을 넣으세요.'; continue; }
+        /* 비밀번호를 정하기 전에 쓴 글이 서버에 있으면 학번과 이름으로 찾아 불러온다(담당 선생님이 서평 보기를 열면 그 글에 찾는 값이 붙는다) */
+        let old = null, ok0 = null, took = false;
+        toast('찾는 중입니다.');
+        try { ok0 = await mineKeys(hak, 'n:' + r.name.normalize('NFC').replace(/\s+/g, '')); old = await postJ('/api/load', { lid: ok0.lid, old: true }, 1); } catch (e) {}
+        if (old) { try { const d = await openMine(old, ok0, false); if (d) { takeServer(d, old, pin); how = 'server'; took = true; } } catch (e) {} }
+        $('#toast').innerHTML = '';
+        if (!took) { if (local) state.pin = pin; else fresh(); if (!vis(state.name)) state.name = r.name; } }
     } else if (err) {
       if (local) state.pin = pin;
       else { const r = await ask({ title: '서버에 연결하지 못했습니다', text: '인터넷 연결을 확인하세요.', ok: '다시 하기', cancel: '연결 없이 시작' });
@@ -2168,7 +2176,9 @@ async function loadWork(f) {
     if (!ok) { if (was) mode = state.orig.moved ? 'edit' : 'orig'; render(); return; }
     keepBackup('파일 불러오기');
   }
-  adopt(normalize(o)); logAdd('load', `파일에 적힌 학번·이름 ${fw || '없음'}${when ? ', ' + when + ' 저장' : ''}`);
+  const pin0 = authed && canServe() ? vis(state.pin) : '';
+  adopt(normalize(o)); if (/^\d{4}$/.test(pin0)) state.pin = pin0;
+  logAdd('load', `파일에 적힌 학번·이름 ${fw || '없음'}${when ? ', ' + when + ' 저장' : ''}`);
   mode = state.orig.moved ? 'edit' : 'orig'; activeId = null; render(); touch(); window.scrollTo({ top: 0, behavior: 'instant' });
   toast(when ? `${when}에 중간 저장한 글을 불러왔습니다` : '중간 저장한 글을 불러왔습니다.');
 }
