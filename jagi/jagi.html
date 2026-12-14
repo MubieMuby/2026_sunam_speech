@@ -238,7 +238,7 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
 <div id="ov"><div class="box"><div class="msg"></div><div class="btns"></div></div></div>
 <div id="cov"><div class="box"><h3>역량의 뜻</h3><table class="ex"><tr><th data-guide>성실성</th><td data-guide>맡은 일과 약속을 꾸준히 지킴</td></tr><tr><th data-guide>책임감</th><td data-guide>맡은 일의 결과까지 책임지고 끝냄</td></tr><tr><th data-guide>자기주도성, 자기관리</th><td data-guide>목표와 계획을 스스로 세우고 실행함</td></tr><tr><th data-guide>공동체 의식, 참여</th><td data-guide>학급과 학교의 일을 내 일처럼 챙김</td></tr><tr><th data-guide>협력, 소통</th><td data-guide>역할을 나누고 의견을 맞춰 함께 해냄</td></tr><tr><th data-guide>대인관계, 배려</th><td data-guide>여러 친구와 잘 지내고 어려운 친구를 도움</td></tr><tr><th data-guide>리더십, 팔로우십</th><td data-guide>이끌 때는 방향을 정하고, 따를 때는 맡은 몫을 해냄</td></tr><tr><th data-guide>문제 해결, 갈등 조정</th><td data-guide>문제나 다툼이 생겼을 때 원인을 찾고 풀어냄</td></tr><tr><th data-guide>탐구력</th><td data-guide>궁금한 것을 자료로 확인하고 따져 봄</td></tr><tr><th data-guide>진로 탐색</th><td data-guide>관심 분야를 스스로 알아보고 넓힘</td></tr></table><div class="btns"><button type="button" class="btn main" id="cov_x">닫기</button></div></div></div>
 <div id="tbar"><button type="button" class="btn" id="t_off">편집 끄기</button><button type="button" class="btn main" id="t_save">이 문구로 학습지 저장</button></div>
-<div id="login"><div class="box"><h3>자기평가서</h3><p class="lg-c">2026학년도 2학년</p><label><span>개인 코드</span><input id="lg_code" maxlength="12" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p class="lg-n">화법과 언어 시간에 쓴 개인 코드를 넣으세요.</p><p id="lg_msg" role="alert"></p><div class="btns"><button type="button" class="btn main" id="lg_go">들어가기</button></div></div></div>
+<div id="login"><div class="box"><h3>자기평가서</h3><p class="lg-c">2026학년도 2학년</p><label><span>개인 코드</span><input id="lg_code" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p class="lg-n">화법과 언어 시간에 쓴 개인 코드를 넣으세요.</p><p id="lg_msg" role="alert"></p><div class="btns"><button type="button" class="btn main" id="lg_go">들어가기</button></div></div></div>
 <script>var JAGI_CFG = {"api":"https://jagi-store.twospear1.workers.dev","pubs":{"1":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnrW2MDBpL99F6Ih0lDjXMhToOrhwosecwqzgaXBEtYHFbWT3dMIY4KeX+cGkoWQJ4o3My8X/VgKR/sOGL8gxmazHIxMOH/amYDcbnUSBI7B0tUWT4KlcYt3PizjAnjNurakUJO85zk/h9EP4Re/Q+ZKzQ02b+nvAhle46lsxqrsdCtTs6q7L36iQumwWxDh3J2D2t6WfHsdzh2OaEC0NdB8sDqz45YS1yq+0A6Qo7RIRu2Ym/sQmDeLlZm01CjrKJVPu3Zhu2Ci4X0X37cQ+yg6YkjIAcE/affiNN3V1fOARijmxksfMyJ/ylmZV8ov0OGILc4P4ccK3xUpQgeBeiwIDAQAB","2":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvyzasgT/L330B/mE7sCn7N6KXANU6y9nirQzk+Zq6tM87gflYBtCwOL3lJSSK5TxqsjvztozvywDF+4PJRCRMy75Agt1RRE2H4Zx1F2HTKp1PlrsurXuQ8SMTTjDJF6jESzQFNT+62jJik/6123AjxzwWj5HIPYMmkbIhgy5K1+gLBzQcDN4RGPFLkJyyyxI5IL8s9iq0+Y3xYXHT1NKUU1/pKLLd7R44q87/cyHZGzV3PwUAQwGOi/IgjqnK09YdseidUrYXA53YYE5+ASKiNC2EEeHEliFpXyvBdB6mGXWOBH4l2VtnmEjdN6DEeFk8T9zjmklY8T8UPnK/RFxiwIDAQAB","3":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoK1PpRmmROgZlB8hAvw0kZw1MC715f44PJODrcxz/KCuWhisK391isKzRj8CCBae88uggiurfbtQ85qVsiRx7RdktoOpJR1ujxwK2IvBdXoIbshXcq/cOq5j7XsOo7D2VAfj85yBUkXRRibm3MWhuOtqip2MRfFGn12VgGpp4Nv6ZAZ7AUKhQBdjzEWUAnA/JA4ckqp8Bdv6BJq7e/yjTfngiFFmOKQWljkxZzbh8ba4WM6ffBo5Min2dIH2hTFQO9DYooKWX1IYbeub1InMsGhHoUOtwbp8DM11SdMriqdkI8+GpEl1hOiHnDSBNTw9TsXUB5b50c4dJ8wKKkGAqwIDAQAB","4":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwvmbpntSDB4NgrAbmdERpwffHZNEqGgSGYXKsSwA4fWzfPFly/Y2cpXVkdw+Zht47Zrf1hleiXk9ErluboYqGhjCdXtTqKM2WOqfhqa7URTkpv419Y8+DOB0fc9RmQYppEx5bBytlbNjpYSy+4wU6GTy7I37CRngrI7cR2ieA67tkYkl9XuPOvmgEvIZCdA4mjf5RtmWmKeqMMssKxONpVp9sHwJ7DSW/PfBBDD7N2BkNvyHn+0k/Zy1ZNpPQcHnlb4VgP73KmQkpOsR7nAaUk6wR7zcX7xQPkUBhC9/FmxpLX7w+njDERmTt035lC3pjydRDnLSTvNoNMfu1kyDzQIDAQAB","5":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs7BhCwB71abtfwcvAfY4X5W5dmuw/vE9VKJTO+R67fn41Khjf9ggns1VeoPuUROyl+ovGHUDsAU84SnYHzyWT2gQI+xZlp2/SrMbWgfDmAYC6ALSsF+Xk7F5q7lf0BWQeHLIFyh+AmGnALW7tQkewwXPaiD4E3JLUNVxVk2bgQzk4BAiDsjsBPuzlkfR3jWLYRU5XrF5CDtKC+cWLlbn2znuDpRANnd5opG9s5/nhI+kn2ZkXCbQy3Av/KdaACeo92yOwBAloY79hMDRfgS2ZsC8vPRSVJnTvmW9hSBiiWqLUZo59P3zUYaOtGKzuaxxl57yvAH6MBwHKvx8dfArHwIDAQAB","6":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm8xs7CbhCALKc4Ak87UfweXIeCW7mksUVFnyKB5GsJy4tgHpLDmikyNBrFC1HXbfd5pk7SusIOrEs9W7CyA+MRvhT1AW5EbVlnRutO+L1d9BSp9j77jb12BCMYJ+lpdFQIY11zbb2ZYk6yI5N/uaEmGfKl3IWRDw0cTN76T4YiuwWFVp9K73GflY36PAyMsABx6TvgPVjC3NEZSXhjnQgkK6honcWXxXeBRktW3rBMWoBZEgGz2qIWyPLTqGsbMxGT/l1YB91sWI1EJhd3UG2VhhDwT1Nz9b42+gFS/Zj588Iv+ivLfB9EdxwC/9L+Ux2gpiuUs6hhUaiTj/S1ECJQIDAQAB","7":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuqqcJ6WiBw/G1EVsdvTWY26U1sxADNuzkfgGM+af6gQuZq25XdbiurXaJq9zXW7BPiRK+6P+AU57NFt05zsZPaN74IepiEnXzoy+bUxWcoA5SMNuvCyFNS5Tl3/T6CVIwsGInKYJ596ns10diezQuNRiMLIcE0lDjG2/nPmMlodNNZSh2JqeYn7gqVgMaD/gVrq6XuPNoM8jCuxYHpnEK6MZdmrYCsMIUsHPpbR0faFomEF9F5x4sr4nD3KM8Th9AZp/2odPftSoAlj87NMRnBJluMDzPHUYl/ym5+5NxMatPAz1pNLnp5Y10e7MdZs8vEZIoOeN/qn+EPF8V3rW3wIDAQAB","8":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsYD6l3dPvDEjv4t8YcSIQKLSRivUi5YNM4lb/gYE/L2lzc9vlaAixMzGyoKyP7A6exWhnYwDIm5zuthLFrU55ok9zMUBcT83+1+DWfJMxOqFhgKe9UBOs0FdeNCKWES8SB59bOTHVvFTChs96CTKaMDJ9ZgIZuoZo9mTholUPNu1JKSuOQLANnlndWo9jkGWeSId6uWLycTFGlusFU1RU9G1921r72eVMAGSZKMQtrp7EZQ/EysumUNrFUj/KKsVHW0NdIrcZMUoohSGKMkpVr+FWIAqWm0ZY/JvMuZ1HSoiWizeJjQ9A4BfXoL7KjzZEjdZL/CyNdymcAauytindQIDAQAB","9":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArpXxAavjJLgfzYwSH2A+Yn5h7hn6NUM2fRaWiBFua/eaLvAJI89RqkQwzA8spUMkCCAPyKip5vqljDQACrwSk+DmtKNcO7Dz7pMfJ72Ea8txbZ7Tga/AMKPr5fUUEcTS7b4pn+rmgqr3F5Nf0+oYgj27J6/p1ON80OZuTiZlYPnPr7MiiERBzTPjeoYaJu8h48QN9YcE9rohwXmlzUT/p7cJJbrlKLf8nDiCOvj1wQdRQvqb87jQmQxzquLQt0YS9NBrfZfzaNODl8iOlaSD7RAtuZLZrJ5Oc3BIHvFu0R9dJRJbMMqjsFK1DfQN9qMPsCJvmd54Jec7C5Cq4JSscQIDAQAB","10":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApDD3xe1wvEzxOfvdsjMBpd0DwXPWS83IPUv9GUGrIXfzMLHs/7iJOcyAmbAcYsKir/HLQD3IhHHqDg+utG8GBLgXy3ZHcXH6bVKcXFzmmDcc07LLaa05Wq/cIgh/rz++QFdHHpfKxe5s9167vcz2zambxzmarFByXPbSCjGR6M1Fvpmwb67lTBpPtLPfcEVOBKWv9oIubnT5SO5sZ0b5N/sHSWnS2a2th/z7+hwCETb7Mi/+MqqrE+ANN6xM/xN7H597Lx9kSAW6+HY4JLXhM2AghZ+7JjzpP1K75Je5W/4auNZ16m28/i6jiLpMvKasBLuaodlDgc5C5cYP3Qr0twIDAQAB","11":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArNGTvYVDbzO/8dIeRXnP1JDhMECtosGbwElfhKmfcZ2dToyjvdwgVxCXhDPiZlothHvuN/5o92vUtag1kVStN1eIVznCKhL7cBAWzRxDHhq8QCMDPdiZmpmt1l7mbXpi0F/d6yhlLF5vFpmhvnqN5zqgAkUF+nggNHBPiKEa56cQiv13FkSN6LpysJyiqLbvWxVwo1IUalaAxcdejJUTgN0fwrXJSGlAHARkoreOsMvFFdJmQhv4VClZ9vu7NEh6/7FAL4/4Cf37GRzPAWfJXCQEYLkRvHni01+WhAwEBp4jig6/vo1/PPC+ETeqMBzWo6f3lya+9CZXL8Kh9q66WQIDAQAB","12":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2pW+UPNtgdgZF4QPqeNEHCompGNcf/8tvAy6lUnuIo6lIG0dBfuaUhRLJWOzlLnrQjFuVlLFRA6QjEbRrj6rd/qFj8jn0oEkElXQEk63VRz0HnkEqfTCBnyO6WjGUtictw/8TaGk/aJ/3ehY7+dngNfol8PymZimJhLyxxLmOA1g8V7n3QlxQ8L/zyiRzNtO7aCHh8K+cwDSnQMIoqAEgT3R1qiNcgKXn8MFKXsAis6ZV3K92j8V1PqFtdBqBOtkjWPjxDvrMHmwv/gv6Gwgsuy3ORwyhtL01cGpPxD9OYjfWuSFwPyfWuubgwJyMAoljosAlsNQX7KaKrbJS4TFrQIDAQAB"},"salt":"SjMQ0G6zG6EadmBFqtoJZQ==","iter":150000};</script>
 <script>
 (function(){
@@ -255,14 +255,14 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
   // ── 알림, 물음 창 ──
   var toastTm;
   function toast(m){ var t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastTm); toastTm = setTimeout(function(){ t.style.display = 'none'; }, 3200); }
-  function ask(msg, btns){
+  function ask(msg, btns, calm){
     var ov = $('#ov'); $('.msg', ov).textContent = msg; var box = $('.btns', ov); box.innerHTML = '';
     btns.forEach(function(b, i){
       var e = document.createElement('button'); e.type = 'button'; e.textContent = b[0]; e.className = 'btn' + (i === 0 ? ' main' : '');
       e.addEventListener('click', function(){ ov.style.display = 'none'; if (b[1]) b[1](); });
       box.appendChild(e);
     });
-    ov.style.display = 'flex'; box.firstChild.focus();
+    ov.style.display = 'flex'; if (calm) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } else box.firstChild.focus();
   }
 
   // ── 고른 활동, 펼치기 ──
@@ -399,18 +399,28 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
   var saveTm, ready = false;
   function saveDraft(){
     if (!ready) return;
-    try { localStorage.setItem(KEY, JSON.stringify(collect())); var n = new Date(); if (!ME) $('#st').textContent = '자동 저장 ' + n.getHours() + ':' + p2(n.getMinutes()); }
+    if (ME) try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.srv && o.srv.id && o.srv.id !== ME.id && o.srv.dirty && o.fields && wrote(o)) { o.srv.tab = true; hold(o.srv.id, o); } } catch (e) {}      // 다른 탭에 들어온 다른 학생의 못 보낸 글
+    try { localStorage.setItem(KEY, JSON.stringify(ME ? marked(collect()) : collect())); var n = new Date(); if (!ME) $('#st').textContent = '자동 저장 ' + n.getHours() + ':' + p2(n.getMinutes()); }
     catch (e) { if (!ME) $('#st').textContent = '자동 저장 안 됨'; }
   }
   function later(){ clearTimeout(saveTm); saveTm = setTimeout(saveDraft, 400); if (ME && ready) SYNC.dirty = true; }
+  // 코드로 들어와 쓴 글에는 표를 붙여 기기에 둔다: 누구의 글인지(id), 서버의 어느 판에서 이어 쓴 것인지(base), 서버로 못 보낸 것이 있는지(dirty).
+  // 다음에 들어올 때 이 표로 가린다(저장 시각은 쪽만 넘겨도 바뀌어서 믿을 수 없다. 12-14 에이전트 점검에서 다른 기기의 글을 덮는 것이 드러남)
+  function marked(d){ d.srv = { id: ME.id, base: SYNC.base, dirty: sig(d) !== SYNC.sent, lost: SYNC.lost.slice() }; return d; }
   // 제출한 뒤에 글을 고치면 다시 제출하라고 알린다
-  function edited(){ if (ME && ready && SYNC.sub && !SYNC.after) { SYNC.after = true; showSync(); } }
+  function edited(){
+    if (!(ME && ready && SYNC.sub)) return;
+    var a = SYNC.subSig ? sig(collect()) !== SYNC.subSig : true;      // 제출한 글과 같아지면 안내도 되돌린다
+    if (a !== SYNC.after) { SYNC.after = a; showSync(); }
+  }
   document.addEventListener('input', function(e){ if (e.target.closest && e.target.closest('main')) edited(); });
   document.addEventListener('change', function(e){ if (e.target.closest && e.target.closest('main')) edited(); });
 
   // ── 서버 (반별 주소에서만. JAGI_CFG 가 없으면 기기와 파일에만 저장하는 예전 방식) ──
-  var CFG = window.JAGI_CFG || null, ME = null, SESS = 'jagi-2026c:me';
-  var SYNC = { at: 0, sub: 0, after: false, dirty: false, busy: false, fail: 0, next: 0, last: 0, base: 0, hold: 0 };
+  var CFG = window.JAGI_CFG || null, ME = null, SESS = 'jagi-2026c:me', HELD = 'jagi-2026c:held';
+  var HEAD_MAX = 12000, BODY_MAX = 400000;      // 서버가 받는 길이(worker.mjs 와 같다)
+  // sent: 서버에 있는 글의 내용 지문. 지금 글과 같으면 보내지 않는다. big: 글이 길어 서버가 받지 못한다. err: 서버가 돌려준 말
+  var SYNC = { at: 0, sub: 0, after: false, dirty: false, busy: null, fail: 0, next: 0, last: 0, base: 0, hold: 0, sent: '', big: false, err: '', lost: [], leaving: false, subSig: '' };      // lost: 보냈는데 답을 아직 못 받았거나 끝내 못 받은 글의 지문들. leaving: 나가려던 중이다
   var te = new TextEncoder(), td = new TextDecoder();
   function b64(buf){ var u = new Uint8Array(buf), t = ''; for (var i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t); }
   function unb64(t){ var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -425,7 +435,10 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
     return { cls: 0, id: '', name: '', ver: hexOf(bits.slice(32, 64)), sk: b64(bits.slice(0, 32)), rk: b64(bits.slice(64, 96)) };
   }
   async function api(path, body){
-    var r = await fetch(CFG.api + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var t = JSON.stringify(body);
+    var ac = new AbortController(), tm = setTimeout(function(){ ac.abort(); }, 20000), r;      // 답이 없으면 20초 뒤에 그만둔다
+    try { r = await fetch(CFG.api + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: t, keepalive: t.length < 60000, signal: ac.signal }); }      // keepalive: 창을 닫는 중에도 끝까지 보낸다(큰 것은 브라우저가 받아 주지 않는다)
+    finally { clearTimeout(tm); }
     var j = {}; try { j = await r.json(); } catch (e) {}
     return { status: r.status, body: j || {} };
   }
@@ -442,48 +455,91 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
     return v;
   }
   function headOf(d){
-    var parts = cards().map(function(c){ var x = stat(c); return [title(c), x.n, x.t]; }), l = stat($('#ch4')), y = stat($('#ch5'));
+    var parts = cards().map(function(c){ var x = stat(c); return [title(c).slice(0, 60), x.n, x.t]; }), l = stat($('#ch4')), y = stat($('#ch5'));
     parts.push(['활동 잇기', l.n, l.t], ['나의 한 해', y.n, y.t], ['기재 희망 순위', rankKeys().length ? 1 : 0, 1]);
-    return { id: ME.id, name: ME.name, career: d.fields.f_career || '', saved: d.saved, parts: parts };
+    return { id: ME.id, name: ME.name, career: String(d.fields.f_career || '').slice(0, 200), saved: d.saved, parts: parts };      // 머리말은 받는 길이가 짧아서 긴 것은 자른다(글 전체는 본문에 있다)
   }
   function showSync(){
     if (!ME) return;
-    $('#st').textContent = SYNC.fail || Date.now() < SYNC.hold ? '서버 저장 안 됨' : (SYNC.at ? '서버 저장 ' + hm(SYNC.at) : '');
+    $('#st').textContent = SYNC.big ? '글이 길어 서버 저장 안 됨' : (SYNC.fail || Date.now() < SYNC.hold ? '서버 저장 안 됨' : (SYNC.at ? '서버 저장 ' + hm(SYNC.at) : ''));
     $('#sub_note').textContent = !SYNC.sub ? '' : (SYNC.after ? '제출한 뒤에 고쳤습니다. 다시 제출하세요.' : '제출했습니다. ' + mdhm(SYNC.sub));
   }
   // 다른 기기에서 고친 글이 서버에 있을 때: 어느 글로 이을지 묻는다. 고르기 전 1분은 서버로 보내지 않는다
-  function clash(submit){
-    SYNC.hold = Date.now() + 60000; showSync();
-    ask('다른 기기에서 고친 글이 서버에 있습니다.', [
+  function clash(submit, at, theirs){
+    var me = ME; SYNC.hold = Date.now() + 60000; showSync();
+    ask('다른 기기에서 고친 글이 서버에 있습니다.' + (at ? '\n서버의 글 ' + mdhm(at) : ''), [
       ['서버의 글 불러오기', function(){
-        try { localStorage.setItem(BAK, JSON.stringify(collect())); localStorage.removeItem(KEY); } catch (e) {}
-        ready = false; SYNC.hold = 0; $('#login').style.display = 'flex'; $('#lg_go').disabled = true; lgMsg('불러오고 있습니다.'); signIn(ME);
+        if (ME !== me) return;
+        try { localStorage.removeItem(KEY); } catch (e) {} spare(collect());
+        ready = false; SYNC.hold = 0; SYNC.leaving = false; $('#login').style.display = 'flex'; $('#lg_go').disabled = true; lgMsg('불러오고 있습니다.'); signIn(ME);
       }],
-      ['이 글로 덮어쓰기', function(){ SYNC.hold = 0; push(submit, true, true).then(function(ok){ if (ok && submit === true) toast('제출했습니다.'); }); }]
-    ]);
+      ['이 글로 덮어쓰기', function(){
+        if (ME !== me) return;
+        SYNC.hold = 0; if (theirs && theirs.fields) spare(theirs);
+        push(submit, true, true).then(function(ok){ if (ok && submit === true) toast('제출했습니다.'); if (ok && SYNC.leaving && ME === me) leave(false); });
+      }]
+    ], true);
+  }
+  // 서버에 있는 내 글을 받아 푼다
+  async function peek(me){
+    var r = await api('/api/login', { ver: me.ver });
+    if (r.status !== 200 || !r.body.doc) return null;
+    var skb = unb64(r.body.doc.sk), K = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: skb.slice(0, 12) }, await aes(unb64(me.sk), ['decrypt']), skb.slice(12));
+    return { d: JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.body.doc.bi) }, await aes(K, ['decrypt']), unb64(r.body.doc.body)))).d, updated: r.body.doc.updated, sub_at: r.body.doc.sub_at || 0 };
   }
   // submit: 제출. force: 바로 앞에 보냈어도 꼭 받게 한다(나갈 때). over: 서버의 글이 내가 아는 것과 달라도 덮어쓴다
+  // 보내는 중이면 끝나기를 기다렸다가 이어서 보낸다(나가기·제출이 「안 됨」으로 잘못 뜨지 않게)
   async function push(submit, force, over){
-    if (!ME || SYNC.busy || (!over && Date.now() < SYNC.hold)) return false;
-    SYNC.busy = true; SYNC.last = Date.now();
+    if (!ME || (!over && Date.now() < SYNC.hold)) return false;
+    var me = ME;
+    while (SYNC.busy) { try { await SYNC.busy; } catch (e) {} }
+    if (ME !== me || (!over && Date.now() < SYNC.hold)) return false;
+    var p = send(submit, force, over, false); SYNC.busy = p;
+    try { return await p; } finally { if (SYNC.busy === p) SYNC.busy = null; }
+  }
+  async function send(submit, force, over, again){
+    var me = ME, g = '', out = false; SYNC.last = Date.now();
     try {
-      var d = collect(), K = crypto.getRandomValues(new Uint8Array(32)), key = await aes(K, ['encrypt']);
-      var pub = await crypto.subtle.importKey('spki', unb64(CFG.pubs[ME.cls]), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+      var d = collect(); g = sig(d);
+      if (submit !== true && !over && g === SYNC.sent) { SYNC.dirty = false; return true; }      // 서버의 글과 같으면 보내지 않는다(쪽만 넘긴 것은 고친 것이 아니다)
+      var K = crypto.getRandomValues(new Uint8Array(32)), key = await aes(K, ['encrypt']);
+      var pub = await crypto.subtle.importKey('spki', unb64(CFG.pubs[me.cls]), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
       var h = await seal(key, JSON.stringify(headOf(d))), b = await seal(key, JSON.stringify({ d: d, view: viewOf() }));
-      var siv = crypto.getRandomValues(new Uint8Array(12)), sct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: siv }, await aes(unb64(ME.sk), ['encrypt']), K));
+      var big = h.ct.length > HEAD_MAX || b.ct.length > BODY_MAX;
+      if (big !== SYNC.big) { SYNC.big = big; if (big) toast('글이 너무 길어 서버에 저장되지 않습니다.'); }
+      if (big) { SYNC.dirty = true; SYNC.err = '글이 너무 깁니다. 줄여야 서버에 저장됩니다.'; showSync(); return false; }
+      var siv = crypto.getRandomValues(new Uint8Array(12)), sct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: siv }, await aes(unb64(me.sk), ['encrypt']), K));
       var skb = new Uint8Array(12 + sct.length); skb.set(siv); skb.set(sct, 12);
-      SYNC.dirty = false;
-      var r = await api('/api/save', { ver: ME.ver, wk: b64(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, K)), sk: b64(skb), hi: h.iv, head: h.ct, bi: b.iv, body: b.ct, submit: submit === true, force: force === true, prev: SYNC.base, over: over === true });
-      if (r.status === 409) { SYNC.dirty = true; clash(submit); return false; }
-      if (r.status !== 200) throw new Error(r.body.error || '');
-      SYNC.at = r.body.at || Date.now(); SYNC.base = SYNC.at; SYNC.fail = 0; SYNC.next = 0;
+      SYNC.dirty = false; SYNC.err = ''; out = true; if (SYNC.lost.indexOf(g) < 0) SYNC.lost = SYNC.lost.concat([g]).slice(-4); saveDraft();      // 답을 받기 전에 창이 닫혀도, 서버에 간 글이 내 것임을 다음에 알아보게 적어 둔다
+      var r = await api('/api/save', { ver: me.ver, wk: b64(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, K)), sk: b64(skb), hi: h.iv, head: h.ct, bi: b.iv, body: b.ct, submit: submit === true, force: force === true, prev: SYNC.base, over: over === true });
+      if (ME !== me) return false;      // 그 사이에 나갔다
+      if (r.status === 409) {
+        out = false;
+        // 앞서 보냈는데 답을 못 받은 내 글이 서버에 가 있는 것이면 다른 기기가 아니다. 그 글에 이어서 다시 보낸다
+        var s = null; try { s = !again ? await peek(me) : null; } catch (e) {}
+        if (ME !== me) return false;
+        var t = s && s.d ? sig(s.d) : '';
+        if (t && SYNC.lost.indexOf(t) >= 0) {
+          SYNC.base = s.updated; SYNC.sent = t; SYNC.lost = [];
+          if (s.sub_at) { SYNC.sub = s.sub_at; SYNC.subSig = s.updated > s.sub_at ? '' : t; SYNC.after = g !== SYNC.subSig; }      // 답을 못 받은 것이 제출이었다
+          return await send(submit, force, over, true);
+        }
+        SYNC.dirty = true; clash(submit, r.body.updated, s && s.d); return false;
+      }
+      if (r.status !== 200 || r.body.ok !== true) { out = r.status >= 500 || r.status === 200; SYNC.err = r.status === 200 ? '' : (r.body.error || ''); throw new Error(SYNC.err); }      // 200 인데 서버의 답이 아닌 것(와이파이 로그인 화면 따위)도 저장된 것이 아니다
+      SYNC.at = r.body.at || Date.now(); SYNC.base = SYNC.at; SYNC.next = 0; SYNC.lost = [];
+      if (SYNC.fail) { SYNC.fail = 0; toast('서버에 저장했습니다.'); }
       if (r.body.sub_at) SYNC.sub = r.body.sub_at;
-      if (submit === true) SYNC.after = false;
-      if (r.body.skipped) SYNC.dirty = true;
-      showSync(); return true;
+      if (submit === true) { SYNC.after = false; SYNC.subSig = g; }
+      if (r.body.skipped) SYNC.dirty = true; else SYNC.sent = g;
+      if (sig(collect()) !== SYNC.sent) SYNC.dirty = true;      // 보내는 사이에 더 썼다
+      showSync(); saveDraft(); return true;
     } catch (e) {
-      SYNC.dirty = true; SYNC.fail += 1; SYNC.next = Date.now() + Math.min(600000, 60000 * Math.pow(2, SYNC.fail - 1)); showSync(); return false;
-    } finally { SYNC.busy = false; }
+      if (ME !== me) return false;
+      SYNC.dirty = true; SYNC.fail += 1; SYNC.next = Date.now() + Math.min(180000, 60000 * Math.pow(2, SYNC.fail - 1));
+      if (SYNC.fail === 1) toast('서버에 저장되지 않았습니다.');      // 좁은 화면에서는 위쪽 표시가 안 보인다
+      showSync(); saveDraft(); return false;
+    }
   }
   // 고친 글이 있으면 1분에 한 번쯤 서버로 보낸다. 잇달아 안 되면 사이를 늘린다
   setInterval(function(){ var n = Date.now(); if (ME && ready && SYNC.dirty && !SYNC.busy && n >= SYNC.next && n - SYNC.last >= 60000) push(); }, 15000);
@@ -497,40 +553,104 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
     return Object.keys(f).some(function(k){ var v = f[k]; return k !== 'f_id' && k !== 'f_name' && (v === true || (typeof v === 'string' && v.trim()) || (Array.isArray(v) && v.length)); });
   }
   // 두 글의 내용이 같은가(빈 칸과 저장 시각은 보지 않는다)
-  function sig(d){ var f = (d && d.fields) || {}; return JSON.stringify(Object.keys(f).sort().filter(function(k){ return f[k] !== '' && f[k] !== false && f[k] != null; }).map(function(k){ return [k, f[k]]; })); }
-  // 들어온 뒤: 서버의 글(srv)과 이 기기에 남은 글 가운데 내 것이고 더 늦은 쪽으로 잇는다. 쓰지 않는 쪽은 따로 남겨 둔다
+  function sig(d){
+    var f = (d && d.fields) || {};
+    var t = JSON.stringify(Object.keys(f).sort().filter(function(k){ var v = f[k]; return k !== 'f_id' && k !== 'f_name' && v !== '' && v !== false && v != null && !(Array.isArray(v) && !v.length); }).map(function(k){ return [k, f[k]]; }));
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;      // 글 전체 대신 짧은 지문으로 견준다
+    for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return t.length + '.' + (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+  }
+  // 이 기기에 따로 치워 두는 글: 학번마다(주인을 모르는 글은 '-'). 그 학번의 학생이 이 기기로 다시 들어오면 돌려준다.
+  // 같은 학번 몫이 이미 있으면 덮지 않고 '학번#2' 처럼 따로 둔다. 열두 편까지 둔다
+  function heldAll(){ var h = null; try { h = JSON.parse(localStorage.getItem(HELD) || 'null'); } catch (e) {} return h && typeof h === 'object' ? h : {}; }
+  function heldSet(h){ try { if (Object.keys(h).length) localStorage.setItem(HELD, JSON.stringify(h)); else localStorage.removeItem(HELD); } catch (e) {} }
+  function heldKey(h, id){
+    var ks = Object.keys(h).filter(function(k){ return k === id || k.indexOf(id + '#') === 0; }).sort(function(a, b){ return (h[a].heldAt || 0) - (h[b].heldAt || 0); });
+    return ks[0] || '';
+  }
+  function hold(id, d){
+    var h = heldAll(), k = id, n = 1, t = sig(d);
+    function same(a, b){ return !!(a.srv && b.srv && a.srv.id && a.srv.id === b.srv.id && !a.srv.spare && !b.srv.spare); }      // 한 학생이 코드로 쓰던 글의 앞뒤 판이면 새 판으로 바꾼다
+    while (h[k] && sig(h[k]) !== t && !same(h[k], d)) { n += 1; k = id + '#' + n; }
+    d.heldAt = Date.now(); h[k] = d;
+    var ks = Object.keys(h).sort(function(a, b){ return (h[a].heldAt || 0) - (h[b].heldAt || 0); });
+    while (ks.length > 12) delete h[ks.shift()];
+    heldSet(h);
+  }
+  function unhold(k){ var h = heldAll(); if (h[k]) { delete h[k]; heldSet(h); } }
+  // 따로 남겨 두는 한 편(고르지 않은 쪽 글). 누구의 것인지 적어 두어 다른 학생이 들어오면 지운다
+  function spare(d){ try { d.srv = { id: ME ? ME.id : '', spare: true }; localStorage.setItem(BAK, JSON.stringify(d)); } catch (e) {} }
+  // 들어온 뒤: 서버의 글(srv)과 이 기기에 남은 글 가운데 어느 것으로 이을지 정한다. 어느 쪽도 묻지 않고 버리지 않는다
   function enter(me, srv, subAt, after, base){
     ME = me; try { sessionStorage.setItem(SESS, JSON.stringify(me)); } catch (e) {}
     $('.eyebrow').textContent = '2026학년도 2학년 ' + me.cls + '반';
-    document.body.classList.add('srv'); $('#login').style.display = 'none'; SYNC.sub = subAt || 0; SYNC.after = !!after; SYNC.at = 0; SYNC.fail = 0; SYNC.base = base || 0; SYNC.hold = 0;
-    var loc = null; try { loc = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    if (loc && !wrote(loc)) loc = null;
+    document.body.classList.add('srv'); $('#login').style.display = 'none';
+    SYNC.sub = subAt || 0; SYNC.after = !!after; SYNC.at = base || 0; SYNC.fail = 0; SYNC.base = base || 0; SYNC.hold = 0; SYNC.big = false; SYNC.err = ''; SYNC.next = 0; SYNC.lost = []; SYNC.leaving = false;
+    SYNC.sent = srv ? sig(srv) : ''; SYNC.subSig = srv && subAt && !after ? sig(srv) : '';
     var srvHas = !!srv && wrote(srv);
-    if (loc && srvHas && sig(loc) === sig(srv)) loc = null;      // 서버의 글과 같으면 이을 것이 없다(다시 보내면 제출 뒤에 고친 것으로 보인다)
-    var lid = loc ? String(loc.fields.f_id || '').trim() : '';
-    function keep(){ try { localStorage.setItem(BAK, JSON.stringify(loc)); } catch (e) {} }
-    function begin(d, send){ ready = true; apply(d || { fields: {} }); saveDraft(); SYNC.dirty = false; if (send && srv && SYNC.sub) SYNC.after = true; showSync(); if (send) push(); }
-    if (loc && lid !== me.id) {      // 학번을 적지 않았거나 다르게 적은 글: 서버에 내 글이 없을 때만 내 글인지 묻는다
-      if (srvHas) { keep(); begin(srv, false); return; }
-      ask(lid ? '이 기기에 ' + who(loc) + '의 글이 남아 있습니다.' : '이 기기에 학번을 적지 않은 글이 남아 있습니다.', [['내 글입니다', function(){ begin(loc, true); }], ['내 글이 아닙니다', function(){ keep(); begin(srv, false); }]]);
-      return;
+    var bk = null; try { bk = JSON.parse(localStorage.getItem(BAK) || 'null'); } catch (e) {}
+    if (bk && bk.srv && bk.srv.id !== me.id) try { localStorage.removeItem(BAK); } catch (e) {}      // 다른 학생이 남겨 둔 글은 지운다
+    var loc = null, from = '';      // from: loc 이 치워 둔 글에서 온 것이면 그 자리. 정해질 때까지 치워 둔 자리에 그대로 둔다(묻는 중에 창을 닫아도 남게)
+    try { loc = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (loc && !loc.fields) loc = null;
+    // 코드로 들어와 쓴 다른 학생의 글: 보여 주지 않는다. 서버로 못 보낸 것이 있으면 그 학생 몫으로 치워 둔다
+    if (loc && loc.srv && loc.srv.id !== me.id) { if (loc.srv.dirty && wrote(loc)) hold(loc.srv.id, loc); try { localStorage.removeItem(KEY); } catch (e) {} loc = null; }
+    // 이을 것이 없는 글인가: 쓴 것이 없다, 서버의 글과 같다, 내가 코드로 쓰던 글인데 못 보낸 것이 없다(서버의 글이 같거나 더 새 것)
+    function done(d){ return !wrote(d) || (srvHas && sig(d) === sig(srv)) || !!(d.srv && d.srv.id === me.id && !d.srv.dirty && srvHas); }
+    if (loc && done(loc)) loc = null;
+    if (!loc) {      // 치워 둔 글: 내 몫 먼저, 다음에 주인을 모르는 글
+      var h = heldAll(), ids = [me.id, '-'];
+      for (var i = 0; i < ids.length && !loc; i++) {
+        for (var k = heldKey(h, ids[i]); k && !loc; k = heldKey(h, ids[i])) { if (h[k].fields && !done(h[k])) { loc = h[k]; from = k; } else { delete h[k]; heldSet(h); } }
+      }
     }
-    if (loc && (!srvHas || Date.parse(loc.saved) > Date.parse(srv.saved))) begin(loc, true);
-    else { if (loc) keep(); begin(srv, false); }
+    function begin(d, send){
+      if (from) { unhold(from); from = ''; }
+      ready = true; apply(d || { fields: {} });
+      if (!send) SYNC.sent = sig(collect());
+      SYNC.dirty = !!send; if (send && srv && SYNC.sub) SYNC.after = true;
+      saveDraft(); showSync(); if (send) push();
+    }
+    if (!loc) { begin(srv, false); return; }
+    var m = loc.srv && loc.srv.id === me.id ? loc.srv : null;
+    if (m) {      // 코드로 들어와 쓰던 내 글에 못 보낸 것이 있다: 이 글로 잇고 보낸다. 그사이 서버의 글도 바뀌었으면 서버가 알려 주어 어느 글로 할지 묻게 된다
+      if (srv && !(Array.isArray(m.lost) && m.lost.indexOf(sig(srv)) >= 0)) SYNC.base = m.base || 0;      // (서버의 글이 답을 못 받았던 내 저장이면 그 글에 이어 쓴 것이다)
+      begin(loc, true); return;
+    }
+    // 코드 없이 쓰던 때의 글(예전 판, 「파일로만 쓰기」)
+    var lid = String(loc.fields.f_id || '').trim();
+    function useLoc(){
+      if (!srvHas) { begin(loc, true); return; }
+      ask('이 기기의 글과 서버의 글이 다릅니다.' + (base ? '\n서버의 글 ' + mdhm(base) : ''), [['이 기기의 글로 잇기', function(){ spare(srv); begin(loc, true); }], ['서버의 글로 잇기', function(){ spare(loc); if (!from) try { localStorage.removeItem(KEY); } catch (e) {} begin(srv, false); }]], true);
+    }
+    if (lid === me.id) { useLoc(); return; }
+    ask(lid ? '이 기기에 ' + who(loc) + '의 글이 남아 있습니다.' : '이 기기에 학번을 적지 않은 글이 남아 있습니다.', [['내 글입니다', useLoc], ['내 글이 아닙니다', function(){
+      if (from) from = '';      // 치워 둔 자리에 그대로 둔다
+      else { hold(/^2[0-9]{4}$/.test(lid) ? lid : '-', loc); try { localStorage.removeItem(KEY); } catch (e) {} }
+      begin(srv, false);
+    }]], true);
   }
-  function fileOnly(){ document.body.classList.remove('srv'); $('#login').style.display = 'none'; ME = null; startLocal(); }
+  // 서버가 안 되어 코드 없이 쓴다. 기기에 남은 글이 코드로 들어와 쓰던 것이면, 지금 들어오려던 학생의 것일 때만 잇고 아니면 그 학생 몫으로 치워 둔다
+  function fileOnly(me){
+    var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (d && d.srv && !(me && me.id && d.srv.id === me.id)) { if (d.fields && wrote(d)) hold(d.srv.id || '-', d); try { localStorage.removeItem(KEY); } catch (e) {} }
+    else if (d && d.srv) { try { sessionStorage.setItem(MINE, '1'); } catch (e) {} }      // 내 글이면 묻지 않고 잇는다
+    document.body.classList.remove('srv'); $('#login').style.display = 'none'; ME = null; startLocal();
+  }
   async function signIn(me){
     var r = null;
     try { r = await api('/api/login', { ver: me.ver }); } catch (e) {}
     $('#lg_go').disabled = false;
-    if (!r || r.status >= 500) { ask('서버에 연결되지 않습니다.', [['다시 하기', function(){ $('#lg_go').disabled = true; signIn(me); }], ['파일로만 쓰기', fileOnly]]); return; }
+    if (!r || r.status >= 500 || (r.status === 200 && !(r.body.who && r.body.cls))) { ask('서버에 연결되지 않습니다.', [['다시 하기', function(){ $('#lg_go').disabled = true; signIn(me); }], ['파일로만 쓰기', function(){ fileOnly(me); }]]); return; }
     if (r.status === 404) { showLogin(); lgMsg('코드를 다시 확인하세요.'); return; }
     if (r.status !== 200) { showLogin(); lgMsg(r.body.error || '들어가지 못했습니다. 다시 하세요.'); return; }
     if (!me.id) {
       try { var w = JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.body.who[0]) }, await aes(unb64(me.rk), ['decrypt']), unb64(r.body.who[1])))); me.id = w.id; me.name = w.name; } catch (e) {}
-      delete me.rk; me.cls = Number(r.body.cls) || 0;
-      if (!me.id || !CFG.pubs[me.cls]) { me.id = ''; showLogin(); lgMsg('들어가지 못했습니다. 선생님께 알리세요.'); return; }
+      delete me.rk;
     }
+    me.cls = Number(r.body.cls) || 0; delete me.sid;      // 반은 서버가 알려 준 것을 쓴다(예전 판이 남긴 값은 믿지 않는다)
+    if (!me.id || !CFG.pubs[me.cls]) { me.id = ''; showLogin(); lgMsg('들어가지 못했습니다. 선생님께 알리세요.'); return; }
     if (r.body.fresh) { enter(me, null, 0); return; }
     var srv = null;
     try {
@@ -541,8 +661,9 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
     enter(me, srv, r.body.doc.sub_at, r.body.doc.sub_at > 0 && r.body.doc.updated > r.body.doc.sub_at, r.body.doc.updated);
   }
   async function doLogin(){
-    var code = $('#lg_code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (code.length !== 8) { lgMsg('개인 코드 여덟 자를 넣으세요.'); return; }
+    if ($('#lg_go').disabled) return;
+    var raw = $('#lg_code').value, code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 8) { lgMsg(/[ㄱ-ㆎ가-힣]/.test(raw) ? '영문 자판으로 넣으세요.' : '개인 코드 여덟 자를 넣으세요.'); return; }
     lgMsg(''); $('#lg_go').disabled = true;
     var me = null; try { me = await derive(code); } catch (e) {}
     if (!me) { $('#lg_go').disabled = false; lgMsg('들어가지 못했습니다. 다시 하세요.'); return; }
@@ -551,14 +672,20 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
   if (CFG) {
     $('#lg_go').addEventListener('click', doLogin);
     $('#login').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); doLogin(); } });
-    $('#lg_code').addEventListener('input', function(){ var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); this.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v; });
+    $('#lg_code').addEventListener('input', function(e){
+      if (e.isComposing || /[ㄱ-ㆎ가-힣]/.test(this.value)) { lgMsg('영문 자판으로 넣으세요.'); if (e.isComposing) return; }      // 한글 자판이면 글자가 사라지므로 알린다
+      var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); this.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v;
+    });
     $('#btn_send').addEventListener('click', function(){
       function run(){
-        toast('제출하고 있습니다.');
+        if (SYNC.going) return;
+        SYNC.going = true; toast('제출하고 있습니다.');
         push(true).then(function(ok){
+          SYNC.going = false;
           if (ok) { toast('제출했습니다.'); return; }
           if (Date.now() < SYNC.hold) return;
-          ask('서버에 제출하지 못했습니다.', [['다시 하기', run], ['제출 파일 받기', function(){ saveFile(true); }]]);
+          if (SYNC.big) { ask('글이 너무 길어 제출하지 못했습니다. 글을 줄이세요.', [['돌아가기', null], ['제출 파일 받기', function(){ saveFile(true); }]]); return; }
+          ask('서버에 제출하지 못했습니다.' + (SYNC.err ? '\n' + SYNC.err : ''), [['다시 하기', run], ['제출 파일 받기', function(){ saveFile(true); }]]);
         });
       }
       var em = empties();
@@ -566,13 +693,28 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
     });
     $('#btn_file').addEventListener('click', function(){ saveFile(true); });
     $('#btn_out').addEventListener('click', function(){
-      function out(){
-        try { sessionStorage.removeItem(SESS); localStorage.setItem(BAK, JSON.stringify(collect())); localStorage.removeItem(KEY); } catch (e) {}
-        ready = false; ME = null; $('#f_id').readOnly = false; $('#f_name').readOnly = false; apply({ fields: {} }); $('#st').textContent = ''; $('.eyebrow').textContent = '2026학년도 2학년'; $('#lg_code').value = ''; showLogin();
-      }
-      if (!ME || !SYNC.dirty) { out(); return; }      // 고친 것이 없으면 다시 보내지 않는다
-      push(false, true).then(function(ok){ if (ok) out(); else if (Date.now() < SYNC.hold) return; else ask('지금 쓴 글이 서버에 저장되지 않았습니다.', [['머무르기', null], ['그래도 나가기', out]]); });
+      if (!ME) { leave(false); return; }
+      if (SYNC.going) return;
+      var me = ME; SYNC.leaving = true; SYNC.going = true; toast('서버에 저장하고 있습니다.');
+      push(false, true).then(function(ok){ return ok && ME === me && sig(collect()) !== SYNC.sent ? push(false, true) : ok; }).then(function(ok){      // 보내는 사이에 더 쓴 것까지 보낸다
+        SYNC.going = false; $('#toast').style.display = 'none';
+        if (ME !== me) return;
+        if (ok) { leave(sig(collect()) !== SYNC.sent); return; }      // 보내는 사이에 또 쓴 것이 있으면 내 몫으로 치워 두고 나간다
+        if (Date.now() < SYNC.hold) return;      // 다른 기기의 글을 묻는 중이다. 「이 글로 덮어쓰기」가 끝나면 나간다
+        SYNC.leaving = false;
+        ask('지금 쓴 글이 서버에 저장되지 않았습니다.' + (SYNC.err ? '\n' + SYNC.err : ''), [['머무르기', null], ['그래도 나가기', function(){ if (ME === me) leave(true); }]]);
+      });
     });
+    document.addEventListener('input', function(){ SYNC.leaving = false; });
+  }
+  // 나간다. 서버에 다 보냈으면 이 기기에 글을 남기지 않는다. 못 보낸 채 나가면(unsent) 내 몫으로 치워 두었다가 다시 들어올 때 돌려준다
+  function leave(unsent){
+    if (ME && unsent) { SYNC.sent = ''; hold(ME.id, marked(collect())); }
+    else if (ME) { var h = heldAll(), id = ME.id; Object.keys(h).forEach(function(k){ if (h[k].srv && h[k].srv.id === id && h[k].srv.tab) delete h[k]; }); heldSet(h); }      // 다 보냈다: 다른 탭 때문에 치워졌던 내 앞 판은 지운다
+    var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    try { sessionStorage.removeItem(SESS); } catch (e) {} if (!(o && o.srv && ME && o.srv.id !== ME.id)) try { localStorage.removeItem(KEY); } catch (e) {} try { localStorage.removeItem(BAK); } catch (e) {}      // 다른 탭에 들어온 다른 학생의 글은 건드리지 않는다
+    ready = false; ME = null; SYNC.leaving = false; SYNC.going = false; SYNC.hold = 0; clearTimeout(saveTm);
+    $('#ov').style.display = 'none'; $('#f_id').readOnly = false; $('#f_name').readOnly = false; apply({ fields: {} }); $('#st').textContent = ''; $('.eyebrow').textContent = '2026학년도 2학년'; $('#lg_code').value = ''; showLogin();
   }
   var refTm;
   document.addEventListener('input', function(e){ if (e.target.tagName === 'TEXTAREA') fit(e.target); clearTimeout(refTm); refTm = setTimeout(refresh, 200); later(); });
@@ -653,7 +795,9 @@ label.noep { display:inline-flex; align-items:center; gap:6px; font-size:13.5px;
         ready = true; apply(d); saveDraft(); toast((who(d) || '저장한') + ' 파일을 불러왔습니다.');
         if (ME) { SYNC.dirty = true; edited(); push(); }
       }
-      if (hasContent(collect())) ask('지금 화면에 쓴 글이 불러온 파일의 글로 바뀝니다.', [['불러오기', put], ['취소', null]]);
+      var fid = String(d.fields.f_id || '').trim();
+      if (ME && fid && fid !== ME.id) ask('다른 학번(' + who(d) + ')의 파일입니다.', [['취소', null], ['내 글로 불러오기', put]], true);
+      else if (hasContent(collect())) ask('지금 화면에 쓴 글이 불러온 파일의 글로 바뀝니다.', [['불러오기', put], ['취소', null]]);
       else put();
     };
     rd.readAsText(file, 'utf-8');
