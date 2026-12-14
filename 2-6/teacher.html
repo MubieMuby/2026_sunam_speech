@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>2학년 6반 자기평가서 관리</title>
+<!-- 자기평가서 반 관리 화면. 원본은 자기평가서/_서버/teacher.html 이고 build_server.mjs 가 반마다 값을 넣어 만든다.
+     이 화면에는 그 반의 푸는 열쇠와 명단이 그 반 관리 코드로 잠겨 실려 있다. 코드를 넣어야 풀린다. 읽기만 하고, 스스로 새로 고치지 않는다. -->
+<style>
+:root { --bg:#F4F2ED; --paper:#fff; --ink:#14181D; --sub:#5B6470; --line:#DAD6CC; --navy:#1F3A68; --navy-d:#172C50; --red:#B3261E; --green:#1B6B43; --amber:#8A5A00; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:'Pretendard','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif; font-size:15.5px; line-height:1.65; }
+button, input { font:inherit; color:inherit; }
+button { cursor:pointer; }
+.wrap { max-width:1040px; margin:0 auto; padding:22px 16px 80px; }
+h1 { font-size:21px; margin:0; letter-spacing:-.01em; }
+.btn { border:1px solid var(--line); background:var(--paper); border-radius:9px; padding:8px 15px; font-weight:700; font-size:14.5px; }
+.btn:hover { border-color:var(--navy); color:var(--navy); }
+.btn.main { background:var(--navy); border-color:var(--navy); color:#fff; } .btn.main:hover { background:var(--navy-d); color:#fff; }
+.btn:disabled { opacity:.5; cursor:default; }
+#login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+#login .box { background:var(--paper); border-radius:14px; padding:28px 26px 22px; max-width:400px; width:100%; box-shadow:0 14px 40px rgba(0,0,0,.12); }
+#login h1 { margin-bottom:18px; }
+#login label { display:block; font-size:12.5px; font-weight:800; color:var(--sub); }
+#login input { width:100%; border:none; border-bottom:1.5px solid var(--line); background:transparent; padding:7px 2px; outline:none; font-size:19px; letter-spacing:.06em; font-family:Consolas,'Malgun Gothic',monospace; }
+#login input:focus { border-bottom-color:var(--navy); }
+#lg_msg { min-height:22px; font-size:14px; font-weight:700; color:var(--red); margin:8px 0; }
+#login .btn { width:100%; padding:12px; font-size:16px; }
+#app { display:none; }
+.top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.top .sp { flex:1; }
+#when { font-size:13px; color:var(--sub); }
+.sum { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.sum div { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:9px 16px; min-width:104px; }
+.sum b { display:block; font-size:22px; line-height:1.2; font-variant-numeric:tabular-nums; } .sum span { font-size:12.5px; color:var(--sub); font-weight:700; }
+table.list { width:100%; border-collapse:collapse; background:var(--paper); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+table.list th, table.list td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--line); font-size:14.5px; white-space:nowrap; }
+table.list th { font-size:12.5px; color:var(--sub); background:#FAF8F3; }
+table.list tr:last-child td { border-bottom:none; }
+table.list td.num { font-variant-numeric:tabular-nums; }
+table.list tr.none td { color:#9AA1AB; }
+.tag { display:inline-block; font-size:12.5px; font-weight:800; border-radius:6px; padding:1px 8px; }
+.tag.done { background:#E3F1E8; color:var(--green); } .tag.ing { background:#E8EDF6; color:var(--navy); } .tag.re { background:#FBF0D9; color:var(--amber); } .tag.none { background:#EFEDE7; color:#8A9099; }
+.bar { display:inline-block; width:70px; height:6px; background:#ECE9E1; border-radius:3px; vertical-align:middle; margin-right:7px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--navy); }
+#msg { font-size:14px; font-weight:700; color:var(--red); min-height:22px; margin:6px 0; }
+#view { display:none; }
+.doc { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:22px 24px; margin-top:12px; }
+.doc .who { font-size:20px; font-weight:800; letter-spacing:-.01em; } .doc .meta { font-size:13.5px; color:var(--sub); margin-bottom:8px; }
+.doc .parts { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 4px; } .doc .parts span { font-size:12px; border:1px solid var(--line); border-radius:6px; padding:0 7px; color:var(--sub); } .doc .parts span.full { border-color:#BFD9C8; color:var(--green); }
+.doc h3 { font-size:16px; margin:22px 0 6px; padding-bottom:4px; border-bottom:2px solid var(--ink); }
+.doc table { width:100%; border-collapse:collapse; } .doc th, .doc td { border-bottom:1px solid var(--line); padding:7px 8px; vertical-align:top; text-align:left; font-size:14.5px; }
+.doc th { width:150px; color:var(--sub); font-weight:700; font-size:13.5px; } .doc td { white-space:pre-wrap; overflow-wrap:anywhere; } .doc td.empty { color:#A9AEB6; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; } .seg button { border:none; background:var(--paper); padding:8px 14px; font-weight:700; font-size:14px; } .seg button.on { background:var(--navy); color:#fff; }
+#print { display:none; }
+@media (max-width:760px) { table.list { display:block; overflow-x:auto; } .doc th { width:96px; } }
+@media print {
+  body { background:#fff; font-size:10.5pt; } .wrap, #login { display:none !important; } #print { display:block; }
+  #print .doc { border:none; border-radius:0; padding:0; margin:0; break-after:page; } #print .doc:last-child { break-after:auto; }
+  .doc h3 { break-after:avoid; } .doc tr { break-inside:avoid; } .doc .parts, .doc tr.er { display:none; }
+  @page { size:A4; margin:15mm 14mm; }
+}
+</style></head><body>
+<div id="login"><div class="box">
+  <h1>2학년 6반 자기평가서 관리</h1>
+  <label for="lg_code">관리 코드</label>
+  <input id="lg_code" maxlength="14" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <p id="lg_msg" role="alert"></p>
+  <button type="button" class="btn main" id="lg_go">들어가기</button>
+</div></div>
+
+<div class="wrap" id="app">
+  <div id="listv">
+    <div class="top"><h1 id="ttl"></h1><span class="sp"></span><span id="when"></span>
+      <button type="button" class="btn main" id="b_reload">새로 고침</button>
+      <button type="button" class="btn" id="b_xlsx">엑셀로 저장</button>
+      <button type="button" class="btn" id="b_pdf">전체 인쇄 · PDF 저장</button>
+      <button type="button" class="btn" id="b_out">나가기</button></div>
+    <div class="sum" id="sum"></div>
+    <p id="msg" role="alert"></p>
+    <table class="list"><thead><tr><th>학번</th><th>이름</th><th>상태</th><th>쓴 칸</th><th>마지막 저장</th><th>제출</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <div id="view">
+    <div class="top"><button type="button" class="btn" id="v_back">목록</button><button type="button" class="btn" id="v_prev">이전</button><button type="button" class="btn" id="v_next">다음</button>
+      <span class="seg" id="v_seg"><button type="button" data-kind="sub">제출한 글</button><button type="button" data-kind="now">쓰고 있는 글</button></span>
+      <span class="sp"></span><button type="button" class="btn" id="v_print">인쇄 · PDF 저장</button></div>
+    <p id="vmsg" role="alert" style="color:var(--red);font-weight:700;font-size:14px;min-height:22px;margin:0"></p>
+    <div id="vdoc"></div>
+  </div>
+</div>
+<div id="print"></div>
+
+<script>
+(function(){
+  'use strict';
+  var CLS = 6, API = 'https://jagi-store.twospear1.workers.dev', SALT = 'SjMQ0G6zG6EadmBFqtoJZQ==', ITER = 600000, BLOB = ["siO2Mb7McV6Mndkk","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"];
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var te = new TextEncoder(), td = new TextDecoder();
+  var auth = '', priv = null, roster = [], rows = {}, cur = null, kind = 'sub', idleTm = null;
+
+  function unb64(t){ var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function hexOf(u){ return Array.prototype.map.call(u, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function p2(n){ return String(n).padStart(2, '0'); }
+  function when(ms){ if (!ms) return ''; var n = new Date(ms); return (n.getMonth() + 1) + '. ' + n.getDate() + '. ' + n.getHours() + ':' + p2(n.getMinutes()); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function say(t){ $('#msg').textContent = t || ''; }
+
+  // ── 코드로 열기 ──
+  async function unlock(code){
+    var base = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits']);
+    var bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(SALT), iterations: ITER }, base, 512));
+    var key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+    var plain = JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(BLOB[0]) }, key, unb64(BLOB[1]))));
+    priv = await crypto.subtle.importKey('pkcs8', unb64(plain.priv), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+    roster = plain.roster.map(function(r){ return { id: r[0], name: r[1], sid: r[2], test: !!r[3] }; }).sort(function(a, b){ return a.test - b.test || a.id.localeCompare(b.id); });
+    auth = hexOf(bits.slice(32));
+  }
+  async function api(path, body){
+    var r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ cls: CLS, auth: auth }, body || {})) });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status !== 200) throw new Error(j.error || '서버에 문제가 생겼습니다.');
+    return j;
+  }
+  // 잠긴 덩어리 풀기: 반의 푸는 열쇠로 글 열쇠(wk)를 풀고, 그 열쇠로 덩어리를 푼다
+  async function open(wk, iv, ct){
+    if (!wk || !iv || !ct) return null;
+    try {
+      var K = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, priv, unb64(wk));
+      var key = await crypto.subtle.importKey('raw', K, 'AES-GCM', false, ['decrypt']);
+      return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(ct))));
+    } catch (e) { return null; }
+  }
+  function touch(){ clearTimeout(idleTm); idleTm = setTimeout(leave, 30 * 60 * 1000); }   // 30분 쓰지 않으면 나간다
+  function leave(){ auth = ''; priv = null; roster = []; rows = {}; cur = null; $('#app').style.display = 'none'; $('#login').style.display = 'flex'; $('#lg_code').value = ''; $('#lg_msg').textContent = ''; $('#rows').textContent = ''; $('#vdoc').textContent = ''; $('#print').textContent = ''; }
+
+  // ── 목록 ──
+  function state(r){
+    if (!r) return ['none', '안 씀'];
+    if (r.sub_at && r.updated > r.sub_at) return ['re', '제출 뒤 고침'];
+    if (r.sub_at) return ['done', '제출함'];
+    return ['ing', '쓰는 중'];
+  }
+  function prog(h){ var n = 0, t = 0; ((h && h.parts) || []).forEach(function(p){ n += p[1]; t += p[2]; }); return [n, t]; }
+  function draw(){
+    var body = $('#rows'), cnt = { none: 0, ing: 0, done: 0, re: 0 }, all = 0;
+    body.textContent = '';
+    roster.forEach(function(s){
+      var r = rows[s.sid] || null, st = state(r);
+      if (s.test && !r) return;
+      if (!s.test) { cnt[st[0]] += 1; all += 1; }
+      var tr = el('tr', r ? '' : 'none'), pg = prog(r && r.head);
+      tr.appendChild(el('td', 'num', s.test ? '' : s.id)); tr.appendChild(el('td', '', s.name));
+      var c = el('td'); c.appendChild(el('span', 'tag ' + st[0], st[1])); tr.appendChild(c);
+      var p = el('td', 'num');
+      if (r && pg[1]) { var bar = el('span', 'bar'), i = el('i'); i.style.width = Math.round(100 * pg[0] / pg[1]) + '%'; bar.appendChild(i); p.appendChild(bar); p.appendChild(document.createTextNode(pg[0] + ' / ' + pg[1])); }
+      tr.appendChild(p);
+      tr.appendChild(el('td', 'num', r ? when(r.updated) : '')); tr.appendChild(el('td', 'num', r && r.sub_at ? when(r.sub_at) : ''));
+      var v = el('td');
+      if (r) { var b = el('button', 'btn', '보기'); b.type = 'button'; b.addEventListener('click', function(){ show(s.sid); }); v.appendChild(b); }
+      tr.appendChild(v); body.appendChild(tr);
+    });
+    var sum = $('#sum'); sum.textContent = '';
+    [['전체', all], ['제출함', cnt.done + cnt.re], ['쓰는 중', cnt.ing], ['안 씀', cnt.none]].forEach(function(x){ var d = el('div'); d.appendChild(el('b', '', x[1])); d.appendChild(el('span', '', x[0])); sum.appendChild(d); });
+  }
+  async function reload(){
+    touch(); say(''); $('#b_reload').disabled = true;
+    try {
+      var j = await api('/api/teacher/list'), next = {};
+      for (var i = 0; i < j.docs.length; i++) { var d = j.docs[i]; d.head = await open(d.wk, d.hi, d.head); next[d.sid] = d; }
+      rows = next; draw(); $('#when').textContent = when(j.now || Date.now()) + ' 기준';
+    } catch (e) { say(e.message === 'Failed to fetch' ? '서버에 연결되지 않습니다.' : e.message); }
+    $('#b_reload').disabled = false;
+  }
+
+  // ── 글 한 편 ──
+  function student(sid){ for (var i = 0; i < roster.length; i++) if (roster[i].sid === sid) return roster[i]; return null; }
+  // 한 학생의 글을 그린다. b: 푼 글({ d, view }), h: 푼 머리말, label: 「제출한 글 12. 14. 15:30」 같은 줄
+  function paint(box, s, h, b, label){
+    var doc = el('div', 'doc');
+    doc.appendChild(el('div', 'who', (s.test ? '' : s.id + ' ') + s.name));
+    doc.appendChild(el('div', 'meta', [h && h.career ? '희망 진로 ' + h.career : '', label].filter(Boolean).join('  ·  ')));
+    if (h && h.parts) { var ps = el('div', 'parts'); h.parts.forEach(function(p){ ps.appendChild(el('span', p[1] >= p[2] ? 'full' : '', p[0] + ' ' + p[1] + '/' + p[2])); }); doc.appendChild(ps); }
+    ((b && b.view) || []).forEach(function(sec){
+      doc.appendChild(el('h3', '', sec.h));
+      var t = el('table');
+      (sec.rows || []).forEach(function(r){ var tr = el('tr', r[1] ? '' : 'er'); tr.appendChild(el('th', '', r[0])); tr.appendChild(el('td', r[1] ? '' : 'empty', r[1] || '(비어 있음)')); t.appendChild(tr); });
+      if (!(sec.rows || []).length) { var tr = el('tr'); tr.appendChild(el('td', 'empty', '(없음)')); t.appendChild(tr); }
+      doc.appendChild(t);
+    });
+    if (!b) doc.appendChild(el('p', '', '글을 열지 못했습니다.'));
+    box.appendChild(doc);
+  }
+  function withDocs(){ return roster.filter(function(s){ return rows[s.sid]; }); }
+  async function show(sid, keepKind){
+    touch(); var s = student(sid), r = rows[sid]; if (!s || !r) return;
+    $('#listv').style.display = 'none'; $('#view').style.display = 'block'; $('#vmsg').textContent = ''; $('#vdoc').textContent = '';
+    try {
+      var j = await api('/api/teacher/get', { sid: sid }), d = j.doc;
+      cur = { s: s, r: d, now: await open(d.wk, d.bi, d.body), sub: await open(d.s_wk, d.s_bi, d.s_body), head: r.head, shead: await open(r.s_wk, r.s_hi, r.s_head) };
+      var both = cur.sub && d.updated > d.sub_at;
+      $('#v_seg').style.display = both ? 'inline-flex' : 'none';
+      kind = cur.sub ? (keepKind && both ? kind : 'sub') : 'now';
+      drawDoc(); window.scrollTo(0, 0);
+    } catch (e) { $('#vmsg').textContent = e.message === 'Failed to fetch' ? '서버에 연결되지 않습니다.' : e.message; }
+    var list = withDocs(), i = list.indexOf(s);
+    $('#v_prev').disabled = i <= 0; $('#v_next').disabled = i < 0 || i >= list.length - 1;
+  }
+  function drawDoc(){
+    var box = $('#vdoc'); box.textContent = ''; if (!cur) return;
+    Array.prototype.forEach.call($('#v_seg').children, function(b){ b.classList.toggle('on', b.getAttribute('data-kind') === kind); });
+    if (kind === 'sub') paint(box, cur.s, cur.shead || cur.head, cur.sub, '제출한 글 ' + when(cur.r.sub_at));
+    else paint(box, cur.s, cur.head, cur.now, '쓰고 있는 글 (마지막 저장 ' + when(cur.r.updated) + ')');
+  }
+  function step(n){ if (!cur) return; var list = withDocs(), i = list.indexOf(cur.s) + n; if (i >= 0 && i < list.length) show(list[i].sid); }
+
+  // ── 반 전체 ──
+  // 학생마다 한 편: 제출한 글이 있으면 그것, 없으면 쓰고 있는 글
+  async function everything(){
+    var j = await api('/api/teacher/all'), by = {}, out = [];
+    j.docs.forEach(function(d){ by[d.sid] = d; });
+    for (var i = 0; i < roster.length; i++) {
+      var s = roster[i], d = by[s.sid];
+      if (s.test) continue;
+      if (!d) { out.push({ s: s, d: null }); continue; }
+      var sub = !!d.sub_at;
+      out.push({ s: s, d: d, sub: sub, head: await open(d.wk, d.hi, d.head), vhead: sub ? await open(d.s_wk, d.s_hi, d.s_head) : null, body: sub ? await open(d.s_wk, d.s_bi, d.s_body) : await open(d.wk, d.bi, d.body) });
+    }
+    return out;
+  }
+  function stamp(){ var n = new Date(); return p2(n.getMonth() + 1) + p2(n.getDate()) + '_' + p2(n.getHours()) + p2(n.getMinutes()); }
+  async function saveXlsx(){
+    touch(); say(''); $('#b_xlsx').disabled = true;
+    try {
+      var all = await everything();
+      var s1 = [['학번', '이름', '희망 진로', '상태', '쓴 칸', '전체 칸', '마지막 저장', '제출']], s2 = [['학번', '이름', '구분', '묶음', '칸', '쓴 글']];
+      all.forEach(function(x){
+        var pg = prog(x.head);
+        s1.push([x.s.id, x.s.name, (x.head && x.head.career) || '', state(x.d)[1], x.d ? String(pg[0]) : '', x.d ? String(pg[1]) : '', x.d ? when(x.d.updated) : '', x.d && x.d.sub_at ? when(x.d.sub_at) : '']);
+        ((x.body && x.body.view) || []).forEach(function(sec){ (sec.rows || []).forEach(function(r){ s2.push([x.s.id, x.s.name, x.sub ? '제출한 글' : '쓰고 있는 글', sec.h, r[0], r[1] || '']); }); });
+      });
+      download(xlsx([{ name: '현황', widths: [9, 10, 22, 13, 7, 8, 16, 16], rows: s1 }, { name: '내용', widths: [9, 10, 12, 30, 22, 90], rows: s2 }]), '2학년' + CLS + '반_자기평가서_' + stamp() + '.xlsx');
+    } catch (e) { say(e.message === 'Failed to fetch' ? '서버에 연결되지 않습니다.' : e.message); }
+    $('#b_xlsx').disabled = false;
+  }
+  async function printAll(){
+    touch(); say(''); $('#b_pdf').disabled = true;
+    try {
+      var all = await everything(), box = $('#print'), n = 0; box.textContent = '';
+      all.forEach(function(x){ if (!x.d) return; n += 1; paint(box, x.s, x.vhead || x.head, x.body, x.sub ? '제출한 글 ' + when(x.d.sub_at) : '쓰고 있는 글 (마지막 저장 ' + when(x.d.updated) + ')'); });
+      if (!n) say('아직 쓴 학생이 없습니다.'); else window.print();
+    } catch (e) { say(e.message === 'Failed to fetch' ? '서버에 연결되지 않습니다.' : e.message); }
+    $('#b_pdf').disabled = false;
+  }
+  function printOne(){ if (!cur) return; var box = $('#print'); box.textContent = ''; box.appendChild($('#vdoc').firstChild.cloneNode(true)); window.print(); }
+
+  // ── 엑셀 파일 만들기(압축하지 않고 묶기만 한다) ──
+  var CRC = (function(){ var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u){ var c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files){
+    var parts = [], cen = [], off = 0;
+    function head(sig, f, extra){
+      var b = new DataView(new ArrayBuffer(extra ? 46 : 30)), p = 0;
+      function w16(v){ b.setUint16(p, v, true); p += 2; } function w32(v){ b.setUint32(p, v, true); p += 4; }
+      w32(sig); if (extra) w16(20); w16(20); w16(0x0800); w16(0); w16(0); w16(0x21);
+      w32(f.crc); w32(f.data.length); w32(f.data.length); w16(f.name.length); w16(0);
+      if (extra) { w16(0); w16(0); w16(0); w32(0); w32(f.off); }
+      return new Uint8Array(b.buffer);
+    }
+    files.forEach(function(f){
+      f.name = te.encode(f.path); f.data = te.encode(f.text); f.crc = crc32(f.data); f.off = off;
+      var h = head(0x04034b50, f, false); parts.push(h, f.name, f.data); off += h.length + f.name.length + f.data.length;
+      cen.push(head(0x02014b50, f, true), f.name);
+    });
+    var clen = cen.reduce(function(a, x){ return a + x.length; }, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, clen, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function xesc(t){ return String(t == null ? '' : t).replace(/[\u0000-\u0008\u000B\u000C\u000D\u000E-\u001F￾￿]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function xlsx(sheets){
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    var files = [
+      { path: '[Content_Types].xml', text: X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map(function(s, i){ return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>' },
+      { path: '_rels/.rels', text: X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { path: 'xl/workbook.xml', text: X + '<workbook xmlns="' + M + '" xmlns:r="' + R + '"><sheets>' + sheets.map(function(s, i){ return '<sheet name="' + xesc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>' },
+      { path: 'xl/_rels/workbook.xml.rels', text: X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function(s, i){ return '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + R + '/styles" Target="styles.xml"/></Relationships>' },
+      { path: 'xl/styles.xml', text: X + '<styleSheet xmlns="' + M + '"><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EDF6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
+    ];
+    sheets.forEach(function(s, i){
+      var x = X + '<worksheet xmlns="' + M + '"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+        s.widths.map(function(w, k){ return '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>';
+      s.rows.forEach(function(row, r){
+        x += '<row r="' + (r + 1) + '">' + row.map(function(v, c){ return '<c r="' + String.fromCharCode(65 + c) + (r + 1) + '" t="inlineStr"' + (r ? '' : ' s="1"') + '><is><t xml:space="preserve">' + xesc(v) + '</t></is></c>'; }).join('') + '</row>';
+      });
+      files.push({ path: 'xl/worksheets/sheet' + (i + 1) + '.xml', text: x + '</sheetData></worksheet>' });
+    });
+    return zip(files);
+  }
+  function download(blob, name){ var a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+
+  // ── 단추 ──
+  async function enter(){
+    var code = $('#lg_code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 12) { $('#lg_msg').textContent = '관리 코드 열두 자를 넣으세요.'; return; }
+    $('#lg_msg').textContent = ''; $('#lg_go').disabled = true;
+    try { await unlock(code); } catch (e) { auth = ''; priv = null; }
+    $('#lg_go').disabled = false;
+    if (!priv) { $('#lg_msg').textContent = '코드를 다시 확인하세요.'; return; }
+    $('#login').style.display = 'none'; $('#app').style.display = 'block'; $('#listv').style.display = 'block'; $('#view').style.display = 'none';
+    $('#ttl').textContent = '2학년 ' + CLS + '반 자기평가서'; $('#when').textContent = ''; draw(); reload();
+  }
+  $('#lg_go').addEventListener('click', enter);
+  $('#lg_code').addEventListener('keydown', function(e){ if (e.key === 'Enter') enter(); });
+  $('#lg_code').addEventListener('input', function(){ var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); this.value = (v.match(/.{1,4}/g) || []).join('-'); });
+  $('#b_reload').addEventListener('click', reload);
+  $('#b_xlsx').addEventListener('click', saveXlsx);
+  $('#b_pdf').addEventListener('click', printAll);
+  $('#b_out').addEventListener('click', leave);
+  $('#v_back').addEventListener('click', function(){ touch(); cur = null; $('#view').style.display = 'none'; $('#listv').style.display = 'block'; });
+  $('#v_prev').addEventListener('click', function(){ step(-1); });
+  $('#v_next').addEventListener('click', function(){ step(1); });
+  $('#v_print').addEventListener('click', printOne);
+  $('#v_seg').addEventListener('click', function(e){ var k = e.target.getAttribute && e.target.getAttribute('data-kind'); if (k) { kind = k; drawDoc(); } });
+  $('#lg_code').focus();
+})();
+</script>
+</body></html>
