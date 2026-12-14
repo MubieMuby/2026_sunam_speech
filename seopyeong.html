@@ -1086,6 +1086,7 @@ body.tplopen .toast{bottom:250px}
 
 <main>
   <div class="nbar" id="demobar" hidden><span>예시 글입니다. 여기서 고친 것은 저장되지 않습니다.</span><button type="button" data-cmd="backMine">내 글로 돌아가기</button></div>
+  <div class="nbar" id="peekbar" hidden><span id="peekmsg"></span><button type="button" data-cmd="peekPrint" id="peekgo" hidden>인쇄하기</button></div>
   <div class="nbar warn" id="tabbar" hidden><span>이 학습지가 다른 탭이나 창에도 열려 있습니다. 한 곳에서만 쓰세요. 두 곳에서 쓰면 나중에 저장한 쪽 글만 남습니다.</span></div>
   <section class="guide">
     <ol class="steps">
@@ -1429,7 +1430,7 @@ const DB = {
   async get(k) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
   async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
 };
-let demo = false, mine = null, lastBackup = null;
+let demo = false, mine = null, lastBackup = null, peek = false;
 let savedBase = ['', ''];
 function setSaved(long, short) { savedBase = [long, short || '']; drawSaved(); }
 function drawSaved() { const t = demo ? '' : (syncOkAt ? ` · 선생님께 전달됨 ${syncOkAt}` : '') + (state.sync && state.sync.sub ? ` · 제출함 ${state.sync.sub}` : ''); $('#saved').textContent = savedBase[0] + (savedBase[0] ? t : ''); $('#svd').textContent = savedBase[1] + (savedBase[1] ? t : ''); }
@@ -1722,7 +1723,7 @@ function keepBackup(why) {
 }
 function showRestore() { const b = $('#miRestore'); b.hidden = !lastBackup; if (lastBackup) $('span', b).textContent = `${lastBackup.at}에 「${lastBackup.why}」를 하기 전의 글`; }
 async function leaveDemo() {
-  if (!demo) return; demo = false;
+  if (!demo || peek) return; demo = false;
   if (mine) adopt(mine); else { state = blank(); await loadDraft(); adopt(state); }
   mine = null; $('#demobar').hidden = true;
   if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
@@ -1914,6 +1915,7 @@ function goField(m, sel) {
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2500); }, 60);
 }
 async function readyToPublish(kind) {
+  if (peek) return true;
   const send = kind === 'send'; if (send) kind = 'submit';
   const what = send ? '제출합니다' : kind === 'submit' ? '제출 파일을 받습니다' : kind === 'print' ? '인쇄합니다' : '발행합니다';
   if (!state.orig.moved) { await ask({ title: '2단계를 시작하지 않았습니다', text: `1단계에 처음 쓴 서평을 적고 「이 글로 2단계 시작하기」를 누른 뒤에 ${what}.`, ok: '1단계로 가기', cancel: '' }); setMode('orig'); return false; }
@@ -2165,6 +2167,7 @@ $('#dock').addEventListener('mousedown', e => e.preventDefault());
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f && pick) addImageFile(f, pick); });
 $('#jsonfile').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadWork(f); });
 async function loadWork(f) {
+  if (peek) return;
   let o;
   try { o = JSON.parse(await f.text()); if (!o || typeof o !== 'object' || !Array.isArray(o.blocks)) throw new Error('not work file'); }
   catch (err) { await ask({ title: '중간 저장 파일이 아닙니다', text: '이름이 「중간저장_서평」으로 시작하고 .json 으로 끝나는 파일을 고르세요. 제출 파일로는 이어 쓰지 못합니다.', ok: '확인', cancel: '' }); return; }
@@ -2297,8 +2300,37 @@ async function cmd(name, el) {
     case 'tpl': pickTpl(el.dataset.v); break;
     case 'tplClose': closeTpl(); break;
     case 'tplPrev': case 'tplNext': { const row = $('#tplrow'); row.scrollBy({ left: (name === 'tplNext' ? 1 : -1) * Math.max(240, row.clientWidth * .8), behavior: 'smooth' }); break; }
+    case 'peekPrint': if (peek) await openTpl('print'); break;
     case 'tplGo': if (mode === 'view') { try { await document.fonts.ready; } catch (e) {} window.print(); } break;
   }
+}
+
+/* ---------- 담당교사가 서평만 볼 때 (2026-12-14) ---------- */
+function peekStart() {
+  demo = true; peek = true; state = blank(); mode = 'view';
+  $('#popFile').parentNode.style.display = 'none'; $$('[data-cmd="send"], [data-cmd="submit"], [data-cmd="midsave"]').forEach(b => { b.style.display = 'none'; });
+  $('#peekbar').hidden = false; const say = t => { $('#peekmsg').textContent = t; };
+  render();
+  const host = window.parent !== window ? window.parent : window.opener;
+  if (!host) { say('서평 보기에서 「서평만 인쇄」를 눌러 여세요.'); return; }
+  say('글을 받는 중입니다.');
+  const slots = o => [o.cover && o.cover.src, o.book && o.book.cover].concat((Array.isArray(o.blocks) ? o.blocks : []).map(b => b && b.type === 'img' && b.src));
+  let got = false;
+  addEventListener('message', async e => {
+    if (got || e.origin !== location.origin || e.source !== host || !e.data || e.data.seopyeong !== 'doc' || !e.data.s || !Array.isArray(e.data.s.blocks)) return;
+    got = true;
+    const m = e.data; let d = m.s; const all = slots(d).filter(Boolean).length;
+    if (slots(d).includes(KEEP) && /^\d{5}$/.test(String(m.hak)) && /^\d{4}$/.test(String(m.pin)) && canServe()) {
+      say('사진을 받는 중입니다.');
+      try { const k = await mineKeys(String(m.hak), String(m.pin)), g = await postJ('/api/load', { lid: k.lid }, 1); if (g && g.doc && g.doc.id === m.id) { const f = await openMine(g, k, true); if (f) d = f; } } catch (err) {}
+    }
+    fillKept(d, null); const lost = Math.max(0, all - slots(d).filter(Boolean).length);
+    state = normalize(d); state.orig.moved = true; clearHist(); mode = 'view'; render();
+    try { document.title = `${whoNow()} 서평`.trim(); } catch (err) {}
+    say(`${whoNow()}의 서평입니다. 여기서 고친 것은 저장되지 않습니다.` + (lost ? ` 사진 ${lost}장은 서버에 없어 빠졌습니다.` : ''));
+    $('#peekgo').hidden = false;
+  });
+  host.postMessage({ seopyeong: 'ready' }, location.origin);
 }
 
 /* ---------- 선생님 편집 (Ctrl+Alt+E) ---------- */
@@ -2344,6 +2376,8 @@ function tabs() {
 (async () => {
   try { const b = await DB.get('backup'); if (b) lastBackup = JSON.parse(b); } catch (e) {}
   showRestore();
+  /* 서평 보기(담당교사 화면)의 「서평만 인쇄」로 열린 창: 그 창이 건네준 글을 발행 모양으로 보여 주고 인쇄한다. 이 기기에도 서버에도 저장하지 않는다. */
+  if (decodeURIComponent(location.hash) === '#보기') { peekStart(); return; }
   /* 주소 끝에 #예시 를 붙여 열면 예시 글을 미리보기로 보여 준다(쓰던 글은 건드리지 않음) */
   if (decodeURIComponent(location.hash) === '#예시') { demo = true; state = sampleState(); mode = 'view'; $('#demobar').hidden = false; render(); return; }
   const had = await loadDraft();
