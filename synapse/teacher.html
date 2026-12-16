@@ -10,7 +10,7 @@
 body { margin:0; background:var(--bg); color:var(--ink); font-family:'Pretendard','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif; font-size:15.5px; line-height:1.65; }
 button, input { font:inherit; color:inherit; }
 button { cursor:pointer; }
-.wrap { max-width:1040px; margin:0 auto; padding:22px 16px 80px; }
+.wrap { max-width:1140px; margin:0 auto; padding:22px 16px 80px; }
 h1 { font-size:21px; margin:0; letter-spacing:-.01em; }
 .btn { border:1px solid var(--line); background:var(--paper); border-radius:9px; padding:8px 15px; font-weight:700; font-size:14.5px; }
 .btn:hover { border-color:var(--navy); color:var(--navy); }
@@ -40,7 +40,9 @@ table.list tr:last-child td { border-bottom:none; }
 table.list td.num { font-variant-numeric:tabular-nums; }
 table.list tr.none td { color:#9AA1AB; }
 .tag { display:inline-block; font-size:12.5px; font-weight:800; border-radius:6px; padding:1px 8px; }
-.tag.done { background:#E3F1E8; color:var(--green); } .tag.ing { background:#E8EDF6; color:var(--navy); } .tag.re { background:#FBF0D9; color:var(--amber); } .tag.none, .tag.in { background:#EFEDE7; color:#8A9099; } .btn.sm { padding:4px 10px; font-size:12.5px; font-weight:600; margin-left:6px; }
+.tag.done { background:#E3F1E8; color:var(--green); } .tag.ing { background:#E8EDF6; color:var(--navy); } .tag.re { background:#FBF0D9; color:var(--amber); } .tag.none, .tag.in { background:#EFEDE7; color:#8A9099; } .btn.sm { padding:4px 10px; font-size:12.5px; font-weight:600; margin-left:6px; } .btn.sm.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+.prior { background:#EEF2F8; border-radius:8px; padding:10px 14px 12px; margin:8px 0 10px; } .prior .ph { font-size:12.5px; font-weight:800; color:var(--navy); } .prior .pk { font-size:12.5px; font-weight:700; color:var(--sub); margin:8px 0 0; } .prior .pv { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14.5px; margin:0; color:var(--ink); }
+table.list tr.pr td { white-space:normal; background:#FAF8F3; padding:4px 12px; }
 .bar { display:inline-block; width:70px; height:6px; background:#ECE9E1; border-radius:3px; vertical-align:middle; margin-right:7px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--navy); }
 #msg { font-size:14px; font-weight:700; color:var(--red); min-height:22px; margin:6px 0; }
 #view { display:none; }
@@ -52,7 +54,8 @@ table.list tr.none td { color:#9AA1AB; }
 .doc th { width:150px; color:var(--sub); font-weight:700; font-size:13.5px; } .doc td { white-space:pre-wrap; overflow-wrap:anywhere; } .doc td.empty { color:#A9AEB6; }
 .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; } .seg button { border:none; background:var(--paper); padding:8px 14px; font-weight:700; font-size:14px; } .seg button.on { background:var(--navy); color:#fff; }
 #print { display:none; }
-@media (max-width:760px) { table.list { display:block; overflow-x:auto; } .doc th { width:96px; } }
+@media (max-width:1180px) { table.list { display:block; overflow-x:auto; } }
+@media (max-width:760px) { .doc th { width:96px; } }
 @media print {
   body { background:#fff; font-size:10.5pt; } .wrap, #login { display:none !important; } #print { display:block; }
   #print .doc { border:none; border-radius:0; padding:0; margin:0; break-after:page; } #print .doc:last-child { break-after:auto; }
@@ -130,7 +133,7 @@ table.list tr.none td { color:#9AA1AB; }
     var key = await crypto.subtle.importKey('pkcs8', unb64(classes[c].priv), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
     if (g !== GEN) return;
     priv = key;
-    roster = classes[c].roster.map(function(r){ return { id: r[0], name: r[1], sid: r[2], test: false }; }).sort(function(a, b){ return a.test - b.test || a.id.localeCompare(b.id); });
+    roster = classes[c].roster.map(function(r){ return { id: r[0], name: r[1], sid: r[2], test: false, prior: r[3] && typeof r[3] === 'object' ? r[3] : null }; }).sort(function(a, b){ return a.test - b.test || a.id.localeCompare(b.id); });
     $('#ttl').textContent = '시냅스 자기평가서'; $('#when').textContent = ''; say('');
     Array.prototype.forEach.call($('#tabs').children, function(b){ b.classList.toggle('on', +b.getAttribute('data-c') === c); });
     $('#view').style.display = 'none'; $('#listv').style.display = 'block';
@@ -154,24 +157,33 @@ table.list tr.none td { color:#9AA1AB; }
   }
   // 푼 글이 정해 둔 꼴이 아니어도(화면을 거치지 않고 보낸 글) 다른 학생 글까지 막히지 않게 꼴을 맞춘다
   function txt(v){ return typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : ''); }
+  function nm(t){ return t === '1학기와 잇' + '기' ? '1학기와 연계' : t; }
   function secs(b){
     var v = b && Array.isArray(b.view) ? b.view : [];
     return v.filter(function(x){ return x && typeof x === 'object'; }).map(function(x){
-      return { h: txt(x.h), rows: (Array.isArray(x.rows) ? x.rows : []).filter(Array.isArray).map(function(r){ return [txt(r[0]), txt(r[1])]; }) };
+      return { h: nm(txt(x.h)), rows: (Array.isArray(x.rows) ? x.rows : []).filter(Array.isArray).map(function(r){ return [txt(r[0]), txt(r[1])]; }) };
     });
   }
   function parts(h){
     var p = h && Array.isArray(h.parts) ? h.parts : [];
-    return p.filter(Array.isArray).map(function(x){ return [txt(x[0]), Number(x[1]) || 0, Number(x[2]) || 0]; });
+    return p.filter(Array.isArray).map(function(x){ return [nm(txt(x[0])), Number(x[1]) || 0, Number(x[2]) || 0]; });
   }
   function career(h){ return h ? txt(h.career) : ''; }
   function touch(){ clearTimeout(idleTm); idleTm = setTimeout(leave, 30 * 60 * 1000); }   // 30분 쓰지 않으면 나간다
   function leave(){ GEN += 1; clearTimeout(idleTm);
     if (tok) { try { fetch(API + '/api/teacher/close', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tok: tok }), keepalive: true }).catch(function(){}); } catch (e) {} } loaded = false; $('#sum').textContent = ''; $('#ttl').textContent = ''; $('#when').textContent = ''; say('');
-    tok = ''; priv = null; roster = []; extra = []; accts = {}; rows = {}; cur = null; classes = {}; CLS = 0; $('#tabs').textContent = ''; $('#tabs').style.display = 'none'; $('#app').style.display = 'none'; $('#login').style.display = 'flex'; $('#lg_code').value = ''; $('#lg_msg').textContent = ''; $('#rows').textContent = ''; $('#vdoc').textContent = ''; $('#print').textContent = ''; }
+    tok = ''; priv = null; roster = []; extra = []; accts = {}; seen = {}; rows = {}; cur = null; classes = {}; CLS = 0; $('#tabs').textContent = ''; $('#tabs').style.display = 'none'; $('#app').style.display = 'none'; $('#login').style.display = 'flex'; $('#lg_code').value = ''; $('#lg_msg').textContent = ''; $('#rows').textContent = ''; $('#vdoc').textContent = ''; $('#print').textContent = ''; }
 
   // ── 목록 ──
   function people(){ return roster.concat(extra); }
+  // 1학기에 쓴 글: 꾸러미의 명단에 들어 있다. 글 보기의 「1학기와 연계」 묶음과 목록의 「1학기 글」에서 보인다
+  var seen = {};      // 목록에서 1학기 글을 펼쳐 둔 학생
+  function priorBox(s){
+    var p = s && s.prior; if (!p || !(p.topic || p.more || p.lab)) return null;
+    var b = el('div', 'prior'); b.appendChild(el('div', 'ph', '1학기에 쓴 글'));
+    [['발표 주제', p.topic], ['발표를 하고 더 알고 싶어진 것', p.more], ['실험을 하고 느낀 점과 더 알아보고 싶어진 것', p.lab]].forEach(function(x){ if (!txt(x[1])) return; b.appendChild(el('p', 'pk', x[0])); b.appendChild(el('p', 'pv', txt(x[1]))); });
+    return b;
+  }
   // 면담: 머리말에 답의 수와 끝난 모양이 들어 있다
   function chatOf(h){ var c = h && h.chat; if (!c || typeof c !== 'object') return ''; var n = Number(c.n) || 0, e = txt(c.end); return e ? e : (n ? '하는 중 (답 ' + n + ')' : ''); }
   function state(r, joined){
@@ -198,8 +210,11 @@ table.list tr.none td { color:#9AA1AB; }
       tr.appendChild(el('td', 'num', r ? when(r.updated) : '')); tr.appendChild(el('td', 'num', r && r.sub_at ? when(r.sub_at) : ''));
       var v = el('td');
       if (r) { var b = el('button', 'btn', '보기'); b.type = 'button'; b.addEventListener('click', function(){ show(s.sid); }); v.appendChild(b); }
+      var pb = priorBox(s);
+      if (pb) { var o = el('button', 'btn sm' + (seen[s.sid] ? ' on' : ''), '1학기 글'); o.type = 'button'; o.addEventListener('click', function(){ touch(); seen[s.sid] = !seen[s.sid]; draw(); }); v.appendChild(o); }
       if (joined) { var x = el('button', 'btn sm', '비밀번호 지우기'); x.type = 'button'; x.addEventListener('click', function(){ resetPw(s); }); v.appendChild(x); }
       tr.appendChild(v); body.appendChild(tr);
+      if (pb && seen[s.sid]) { var t2 = el('tr', 'pr'), c2 = el('td'); c2.colSpan = 8; c2.appendChild(pb); t2.appendChild(c2); body.appendChild(t2); }
     });
     var sum = $('#sum'); sum.textContent = ''; if (!loaded) return;
     [['전체', all], ['제출함', cnt.done + cnt.re], ['쓰는 중', cnt.ing], ['안 씀', cnt.none + cnt.in], ['면담 마침', talked]].forEach(function(x){ var d = el('div'); d.appendChild(el('b', '', x[1])); d.appendChild(el('span', '', x[0])); sum.appendChild(d); });
@@ -241,6 +256,7 @@ table.list tr.none td { color:#9AA1AB; }
     if (parts(h).length) { var ps = el('div', 'parts'); parts(h).forEach(function(p){ ps.appendChild(el('span', p[1] >= p[2] ? 'full' : '', p[0] + ' ' + p[1] + '/' + p[2])); }); doc.appendChild(ps); }
     secs(b).forEach(function(sec){
       doc.appendChild(el('h3', '', sec.h));
+      if (sec.h === '1학기와 연계') { var pb = priorBox(s); if (pb) doc.appendChild(pb); }
       var t = el('table');
       sec.rows.forEach(function(r){ var tr = el('tr', r[1] ? '' : 'er'); tr.appendChild(el('th', '', r[0])); tr.appendChild(el('td', r[1] ? '' : 'empty', r[1] || '(비어 있음)')); t.appendChild(tr); });
       if (!sec.rows.length) { var tr = el('tr'); tr.appendChild(el('td', 'empty', '(없음)')); t.appendChild(tr); }
