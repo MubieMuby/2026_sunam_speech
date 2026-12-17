@@ -1151,6 +1151,8 @@ const AREAS = ['내용 이해 및 요약', '관점과 해석의 타당성', '자
 const THEMES = ['paper', 'dawn', 'forest', 'apricot'], FONTS = ['buri', 'gowun', 'clean'], COVERS = ['top', 'full', 'none'];
 const TPLS = [['basic', '기본'], ['lit', '문학전집'], ['mag', '잡지'], ['news', '신문'], ['mini', '미니멀'], ['classic', '고전'], ['poster', '포스터'], ['note', '공책'], ['diary', '다꾸'], ['pastel', '파스텔'], ['ribbon', '리본'], ['y2k', 'Y2K'],
   ['bird', '뱁새'], ['capy', '카피바라'], ['cat', '고양이'], ['dot', '도트'], ['sport', '스포츠'], ['street', '스트리트'], ['xmas', '크리스마스'], ['yearend', '연말']];
+/* 아이패드와 Safari(WebKit)는 첫 글자 크게(::first-letter)가 걸린 문단을 고칠 때 글자를 둘씩 지운다(WebKit 결함 58800·140636). 고쳐 쓰는 화면에서는 끄고 미리보기와 발행한 글에서만 보인다 */
+const WK = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\/|Android/.test(navigator.userAgent);
 const PT = (() => { const d = document.createElement('div'); d.setAttribute('contenteditable', 'plaintext-only'); return d.contentEditable === 'plaintext-only'; })();
 
 const KEEP = '@keep', LIM = { s: 500, m: 20000, l: 200000 };
@@ -1371,6 +1373,7 @@ function sheetAttrs(el, s) { el.dataset.cover = (s.coverLayout === 'full' && s.c
 function render() {
   document.body.dataset.theme = state.theme; document.body.dataset.font = state.font; document.body.dataset.mode = mode;
   sheetAttrs(sheet, state); sheet.dataset.tpl = mode === 'view' ? state.tpl : 'basic'; if (mode !== 'view') closeTpl();
+  if (WK && mode === 'edit') sheet.dataset.drop = '0';
   sheet.innerHTML = sheetHTML(state, mode, sheet.dataset.tpl);
   $('#noteRows').innerHTML = notesHTML(state);
   $('#originBody').innerHTML = mode === 'orig' ? originHTML(state) : '';
@@ -2141,7 +2144,7 @@ document.addEventListener('click', async e => {
   const m = t.closest('#seg button'); if (m) return goMode(m.dataset.mode);
   const st = t.closest('.steps li'); if (st && !document.body.classList.contains('teach')) return goMode(st.dataset.step);
   const set = t.closest('[data-set]'); if (set) { remember(); state[set.dataset.set] = set.dataset.v; render(); touch(); return; }
-  const tg = t.closest('[data-toggle]'); if (tg) { remember(); state[tg.dataset.toggle] = !state[tg.dataset.toggle]; render(); touch(); return; }
+  const tg = t.closest('[data-toggle]'); if (tg) { remember(); state[tg.dataset.toggle] = !state[tg.dataset.toggle]; render(); touch(); if (WK && mode === 'edit' && tg.dataset.toggle === 'dropcap' && state.dropcap) toast('첫 글자 크게는 미리보기에서 보입니다.'); return; }
   const c = t.closest('[data-cmd]'); if (c) return cmd(c.dataset.cmd, c);
   const add = t.closest('[data-add]'); if (add) { if (mode !== 'edit') return; addBlock(add.dataset.add); return; }
   const fmt = t.closest('[data-fmt]'); if (fmt) return format(fmt.dataset.fmt);
