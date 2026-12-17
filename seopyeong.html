@@ -1119,6 +1119,9 @@ body.tplopen .toast{bottom:250px}
 </div>
 
 <div class="dock" id="dock">
+  <button type="button" data-cmd="undo">되돌리기</button>
+  <button type="button" data-cmd="redo">다시 하기</button>
+  <span class="dv"></span>
   <span class="dl">넣기</span>
   <button type="button" data-add="p">문단</button>
   <button type="button" data-add="h">소제목</button>
@@ -2301,6 +2304,8 @@ async function cmd(name, el) {
     case 'tplClose': closeTpl(); break;
     case 'tplPrev': case 'tplNext': { const row = $('#tplrow'); row.scrollBy({ left: (name === 'tplNext' ? 1 : -1) * Math.max(240, row.clientWidth * .8), behavior: 'smooth' }); break; }
     case 'peekPrint': if (peek) await openTpl('print'); break;
+    case 'undo': undoOnce(); break;
+    case 'redo': redoOnce(); break;
     case 'tplGo': if (mode === 'view') { try { await document.fonts.ready; } catch (e) {} window.print(); } break;
   }
 }
